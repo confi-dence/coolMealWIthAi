@@ -1,10 +1,12 @@
 import { ImageIconPack } from "@/assets/images";
 import Colors from "@/services/Colors";
 
+import { UserContent } from "@/content/UserContent";
 import GlobalApi from "@/services/GlobalApi";
 import Prompts from "@/services/prompt";
 import { Image } from "@/ui/image";
-import { useRef, useState } from "react";
+import { useRouter } from "expo-router";
+import { useContext, useRef, useState } from "react";
 import {
   Alert,
   StyleSheet,
@@ -23,10 +25,15 @@ const CreateRecipe = () => {
   const [loading, setLoading] = useState(false);
   const [openLoading, setOpenLoading] = useState(false);
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const { user } = useContext(UserContent);
+  console.log(user);
+  const router = useRouter();
+  const DEFAULT_RECIPE_IMAGE =
+    "https://firebasestorage.googleapis.com/v0/b/projects-2025-71366.firebasestorage.app/o/ai-guru-lab-images%2F1794484634397.png?alt=media&token=7fe5ed04-11e1-4385-8044-45c2f4c1831c";
 
   const OnGenerate = async () => {
     if (!userInput) {
-      Alert.alert("please enter details");
+      Alert.alert("please nter details");
       return;
     }
 
@@ -41,7 +48,14 @@ const CreateRecipe = () => {
     console.log(result?.choices[0].message);
 
     if (content) {
-      const parsedContent = JSON.parse(content);
+      let cleanContent = content.replace(/```json/g, "").replace(/```/g, "");
+      const startIndex = cleanContent.indexOf("[");
+      const endIndex = cleanContent.lastIndexOf("]");
+
+      if (startIndex !== -1 && endIndex !== -1) {
+        cleanContent = cleanContent.substring(startIndex, endIndex + 1);
+      }
+      const parsedContent = JSON.parse(cleanContent.trim());
 
       setRecipeOptions(
         Array.isArray(parsedContent)
@@ -59,64 +73,123 @@ const CreateRecipe = () => {
 
   const GenerateCompleteRecipe = async (option: any) => {
     actionSheetRef.current?.hide();
-      await new Promise(resolve => setTimeout(resolve, 400))
+    await new Promise((resolve) => setTimeout(resolve, 400));
     setOpenLoading(true);
-    const PROMPT =
-      "RecipeName:" +
-      option.recipeName +
-      "Description:" +
-      option.description +
-      Prompts.GENERATE_COMPLETE_RECIPE_PROMPT;
-    const result = await GlobalApi.AiModel(PROMPT);
 
-    const content:any = result?.choices[0].message?.content;
-      const JSONContent: any = JSON.parse(content);  
-    console.log(JSONContent?.imagePrompt);
-    
+    try {
+      const PROMPT =
+        "RecipeName:" +
+        option.recipeName +
+        "Description:" +
+        option.description +
+        Prompts.GENERATE_COMPLETE_RECIPE_PROMPT;
+      const result = await GlobalApi.AiModel(PROMPT);
 
-    console.log(JSONContent);
- 
-  const imageUrl =   await GenerateRecipeImage(JSONContent.imagePrompt);
-  const insertedRecordResult = await SaveTodb(JSONContent,imageUrl)
-  console.log(insertedRecordResult);
-  
-    setOpenLoading(false);
+      const content: any = result?.choices[0].message?.content;
+      const JSONContent: any = JSON.parse(content);
+      console.log("imagePromt", JSONContent.imagePrompt);
+
+      const imageUrl = await GenerateRecipeImage(JSONContent.imagePrompt);
+
+      const insertedRecordResult = await SaveTodb(JSONContent, imageUrl);
+
+      console.log("Saved Data Result:", insertedRecordResult);
+
+      router.push({
+        pathname: "/recipe-details",
+        params: {
+          recipeData: JSON.stringify(insertedRecordResult),
+        },
+      });
+    } catch (error) {
+      console.error("Failed to generate complete recipe flow:", error);
+      Alert.alert("Error", "Something went wrong generating your recipe.");
+    } finally {
+      setOpenLoading(false);
+    }
   };
 
+  // const GenerateRecipeImage = async (
+  //   imagePrompt: string,
+  // ): Promise<string | null> => {
+  //   try {
+  //     const result = await GlobalApi.GenerateAiImage(imagePrompt);
 
-   
-const GenerateRecipeImage = async (imagePrompt: string) => {
-  const result = await GlobalApi.GenerateAiImage(imagePrompt);
-console.log(result.data.image) 
-return result.data.image
-};
+  //     return result?.data?.image || DEFAULT_RECIPE_IMAGE;
+  //   } catch (error: any) {
+  //     console.log(
+  //       "Image generation failed:",
+  //       error.response?.data || error.message,
+  //     );
 
-  const SaveTodb=async (content:any,imageUrl:string)=>{
-    const data={
-      ...content,
-      recipeImage:imageUrl
+  //     return DEFAULT_RECIPE_IMAGE;
+  //   }
+  // };
+
+  const GenerateRecipeImage = async (imagePrompt: string): Promise<string> => {
+    try {
+      const result = await GlobalApi.GenerateAiImage(imagePrompt);
+      console.log("Cloudflare image generated:", !!result);
+      console.log("Image data:", result?.substring(0, 40));
+      // GenerateAiImage already returns a data URI string
+      return result || DEFAULT_RECIPE_IMAGE;
+    } catch (error: any) {
+      console.log(
+        "Image generation failed:",
+        error.response?.data || error.message,
+      );
+
+      return DEFAULT_RECIPE_IMAGE;
     }
+  };
+
+  const SaveTodb = async (content: any, imageUrl: string) => {
+    const data = {
+      recipeName: content.recipeName,
+      description: content.description,
+      calories: content.calories,
+      category: content.category,
+      cookTime: content.cookTime,
+      serveTo: content.serveTo,
+      imagePrompt: content.imagePrompt,
+      recipeImage: imageUrl || DEFAULT_RECIPE_IMAGE,
+      ingredients: content.ingredients,
+      steps: content.steps,
+      user: {
+        id: Number(user?.id),
+      },
+    };
+    const userData = {
+      name: user?.name,
+      email: user?.email,
+      picture: user?.picture,
+      credits: user?.credits - 1,
+      pref: null,
+    };
     const result = await GlobalApi.CreateNewRecipe(data);
-    return result.data.data
+    const savedRecipeData = result?.data ? result.data : result;
 
-  }
-//   const SaveTodb = async (content: any, imageUrl: string) => {
-//   const data = { ...content };
+    console.log("Saved Data Result:", result?.data);
 
-//   // Do not send the generated image as Base64.
-//   delete data.recipeImage;
+    return result?.data;
+  };
+  //   const SaveTodb = async (content: any, imageUrl: string) => {
+  //   const data = { ...content };
 
-//   // Remove any invalid locale supplied by the AI response.
-//   if (data.locale == null || data.locale === "null") {
-//     delete data.locale;
-//   }
+  //   // Do not send the generated image as Base64.
+  //   delete data.recipeImage;
 
-//   console.log("Recipe locale before saving:", data.locale);
+  //   // Remove any invalid locale supplied by the AI response.
+  //   if (data.locale == null || data.locale === "null") {
+  //     delete data.locale;
+  //   }
 
-//   const result = await GlobalApi.CreateNewRecipe(data);
+  //   console.log("Recipe locale before saving:", data.locale);
 
-//   return result.data;
-// };
+  //   const result = await GlobalApi.CreateNewRecipe(data);
+
+  //   return result.data;
+  // };
   return (
     <View style={styles.Container}>
       <Image source={ImageIconPack.FreePan} style={styles.panImage} />
@@ -217,4 +290,3 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
 });
-

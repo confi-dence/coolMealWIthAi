@@ -1,0 +1,72 @@
+{
+  "description": "Rich, moist chocolate layers soaked in silky ganache. A decadent treat for any celebration.",
+  "ingredients": [
+    {
+      "details": "sifted",
+      "icon": "🍫",
+      "item": "All-purpose flour",
+      "quantity": "2 cups"
+    },
+    { "details": "", "icon": "🍫", "item": "Sugar", "quantity": "2 cups" },
+    {
+      "details": "room temperature",
+      "icon": "🥛",
+      "item": "Milk",
+      "quantity": "1 cup"
+    },
+    { "details": "large", "icon": "🥚", "item": "Eggs", "quantity": "2" },
+    {
+      "details": "",
+      "icon": "🧂",
+      "item": "Baking powder",
+      "quantity": "1 tbsp"
+    },
+    {
+      "details": "unsweetened",
+      "icon": "🍫",
+      "item": "Cocoa powder",
+      "quantity": "0.5 cup"
+    },
+    {
+      "details": "",
+      "icon": "🍫",
+      "item": "Vanilla extract",
+      "quantity": "1 tsp"
+    },
+    {
+      "details": "brewed",
+      "icon": "☕",
+      "item": "Hot coffee",
+      "quantity": "1 cup"
+    },
+    {
+      "details": "unsalted, melted",
+      "icon": "🧈",
+      "item": "Butter",
+      "quantity": "1 cup"
+    },
+    {
+      "details": "for ganache",
+      "icon": "🍫",
+      "item": "Chocolate chips",
+      "quantity": "4 cups"
+    },
+    {
+      "details": "for ganache",
+      "icon": "🥛",
+      "item": "Heavy cream",
+      "quantity": "2 cups"
+    }
+  ],
+  "recipeName": "🍰 Chocolate Dream Cake",
+  "steps": [
+    "Preheat the oven to 350°F (175°C) and grease two 9-inch round cake pans.",
+    "In a bowl, sift together the flour, cocoa powder, and baking powder.",
+    "In another bowl, whisk the sugar, eggs, milk, melted butter, and vanilla until smooth.",
+    "Add the dry ingredients and hot coffee to the wet mixture and whisk until smooth.",
+    "Pour the batter into the prepared pans and bake for 30-35 minutes until a toothpick comes out clean.",
+    "Let the cakes cool completely, then slice them horizontally into layers.",
+    "Prepare the ganache by heating the heavy cream and chocolate chips until smooth.",
+    "Pour the ganache over the cake layers and let it set before serving."
+  ]
+}

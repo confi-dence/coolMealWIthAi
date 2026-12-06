@@ -1,0 +1,184 @@
+import { ImageIconPack } from "@/assets/images";
+import Button from "@/component/Button";
+import { useAuth } from "@/content/AuthProvider";
+import Colors from "@/services/Colors";
+import GlobalApi from "@/services/GlobalApi";
+import { Image } from "@/ui/image";
+import { Input } from "@/ui/input";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+
+import { Controller, useForm } from "react-hook-form";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+
+const loginRegister = () => {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  //   const { control, watch, checkPasswordConditions, onSubmit, handleSubmit, errors, isRegistering } = useSignUp();
+  const { control, handleSubmit, watch } = useForm();
+
+  const password = watch("password");
+  const email = watch("email");
+  const isEnabled = Boolean(email?.trim() && password?.trim());
+  const { signIn, signInWithGoogle } = useAuth();
+  const OnSubmit = async (data: any) => {
+    try {
+      setLoading(true);
+      await signIn(data.email, data.password);
+
+      const profile = await GlobalApi.loginUser();
+
+      console.log("User profile:", profile.data);
+
+      router.push({
+        pathname: "/(tabs)/Home",
+        params: {
+          recipeData: JSON.stringify(data.id),
+        },
+      });
+      console.log("Success! Submitted Data:", data.id);
+    } catch (error: any) {
+      console.log("Login error:", error.response?.data || error.message);
+
+      Alert.alert(
+        "Login failed",
+        error.response?.status === 404
+          ? "Your profile was not found in the database."
+          : error.message || "Something went wrong.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{
+          paddingBottom: 50,
+          flexGrow: 1,
+          justifyContent: "center",
+        }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Register maually */}
+        <View style={{ gap: 15 }}>
+          <Text
+            style={{
+              fontSize: 24,
+              marginBottom: 25,
+              fontFamily: "outfit-bold",
+              alignSelf: "center",
+            }}
+          >
+            Sign In
+          </Text>
+
+          {/* email */}
+          <Controller
+            name="email"
+            control={control}
+            render={({ field: { onChange, value } }) => (
+              <Input
+                keyboardType="email-address"
+                // errorMessage={errors?.email?.message as string}
+                autoCapitalize="none"
+                autoComplete="email"
+                label="Email Address"
+                placeholder="Enter your email"
+                value={value}
+                onChangeText={onChange}
+              />
+            )}
+          />
+          {/* password */}
+          <View>
+            <Controller
+              name="password"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <Input
+                  isPassword
+                  secureTextEntry
+                  label="Password"
+                  placeholder="Enter your password"
+                  value={value}
+                  //   errorMessage={errors?.password?.message as string}
+                  onChangeText={onChange}
+                />
+              )}
+            />
+            <Text style={[styles.footer, { textAlign: "right" }]}>
+              forget password
+            </Text>
+          </View>
+
+          <Button
+            onPress={handleSubmit(OnSubmit)}
+            //  onPress={async () => signIn('recipe://callback')}
+            // onPress={()=> router.replace("/(auths)/loginRegister") }
+            label={"Sign In"}
+            // icon={"sparkles"}
+            loading={loading}
+            disabled={!isEnabled || loading}
+          />
+        </View>
+        {/* Register with goggle */}
+        <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
+          <Text style={{ fontFamily: "outfit" }}>OR</Text>
+          <TouchableOpacity onPress={signInWithGoogle}>
+            <Image
+              source={ImageIconPack.google}
+              style={{ height: 30, width: 30 }}
+            />
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+      <TouchableOpacity
+        onPress={() => router.replace("/(auths)/registerScreen")}
+      >
+        <Text style={[styles.footer, { textAlign: "center" }]}>
+          don't have an account? Sign Up
+        </Text>
+      </TouchableOpacity>
+    </KeyboardAvoidingView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    // flex:1 ,
+    // justifyContent:"center",
+    paddingHorizontal: 30,
+    paddingTop: 20,
+    gap: 15,
+    backgroundColor: Colors.WHITE,
+  },
+  button: {
+    backgroundColor: Colors.PRIMARY,
+    padding: 15,
+    borderRadius: 15,
+    marginTop: 20,
+  },
+  footer: {
+    paddingBottom: 30,
+    color: Colors.PRIMARY,
+    backgroundColor: Colors.WHITE,
+  },
+});
+
+export default loginRegister;

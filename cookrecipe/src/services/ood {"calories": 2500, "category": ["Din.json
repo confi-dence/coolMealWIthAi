@@ -1,0 +1,49 @@
+{
+  "calories": 2500,
+  "category": ["Dinner"],
+  "cookTime": 45,
+  "description": null,
+  "id": 8,
+  "imagePrompt": "A vibrant bowl of Ayamase stew with assorted meats and green peppers, served with Ofada rice in a traditional southwestern Nigerian setting.",
+  "ingredients": [
+    { "icon": "🥩", "ingredient": "Assorted meats", "quantity": "500g" },
+    { "icon": "🌶️", "ingredient": "Green peppers", "quantity": "3 pieces" },
+    { "icon": "🫘", "ingredient": "Locust beans", "quantity": "1/4 cup" },
+    { "icon": "🧅", "ingredient": "Onions", "quantity": "2 large" },
+    { "icon": "🧄", "ingredient": "Garlic", "quantity": "4 cloves" },
+    { "icon": "🫚", "ingredient": "Ginger", "quantity": "1 tbsp grated" },
+    { "icon": "🛢️", "ingredient": "Vegetable oil", "quantity": "1/2 cup" },
+    { "icon": "🍅", "ingredient": "Tomatoes", "quantity": "2 medium" },
+    { "icon": "🌿", "ingredient": "Thyme", "quantity": "1 tsp" },
+    { "icon": "🧂", "ingredient": "Curry powder", "quantity": "1 tbsp" },
+    {
+      "icon": "🧂",
+      "ingredient": "Salt and black pepper",
+      "quantity": "to taste"
+    },
+    { "icon": "💧", "ingredient": "Water", "quantity": "2 cups" }
+  ],
+  "recipeImage": null,
+  "recipeName": null,
+  "serveTo": 4,
+  "steps": [
+    "Wash and cut the assorted meats into bite-sized pieces.",
+    "In a pot, boil the meats with a little water until tender.",
+    "Blend or chop the onions, garlic, and ginger into a paste.",
+    "Heat the vegetable oil in a pan and sauté the onion paste until golden.",
+    "Add the green peppers and locust beans, and stir for a minute.",
+    "Add the cooked meats, thyme, curry powder, salt, and pepper.",
+    "Pour in the water to achieve a stew consistency.",
+    "Simmer for 10-15 minutes until flavors meld.",
+    "Taste and adjust seasoning as needed.",
+    "Serve hot with Ofada rice."
+  ],
+  "user": {
+    "created_at": "2026-11-10T18:07:56.918173",
+    "credit": 3,
+    "email": "mg@gmail.com",
+    "id": 7,
+    "picture": null,
+    "userName": "Confy"
+  }
+}

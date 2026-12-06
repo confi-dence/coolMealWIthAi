@@ -13,6 +13,7 @@ export const ImageIconPack = {
   icon_3: require("@/assets/images/icon_3.jpeg"),
   icon_4: require("@/assets/images/icon_4.png"),
   FreePan: require("@/assets/images/FreePan.gif"),
+  google: require("@/assets/images/google.png"),
 };
 
 export const FoodImagesList = [

@@ -1,14 +1,14 @@
 import { FoodImagesList } from "@/assets/images";
 import { Image } from "@/ui/image";
 import { Marquee } from "@animatereactnative/marquee";
-import { useLogto } from '@logto/rn';
+
 // import { Button } from "expo-router/build/react-navigation";
+import { router } from "expo-router";
 import { Button, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { GestureHandlerRootView, } from "react-native-gesture-handler";
 import Colors from "../services/Colors";
 
 const Landing = () => {
-    const { signIn, signOut, isAuthenticated } = useLogto();
 
   return (
     <GestureHandlerRootView>
@@ -73,7 +73,8 @@ const Landing = () => {
         </Text>
 
         <TouchableOpacity
-         onPress={async () => signIn('recipe://callback')} 
+        //  onPress={async () => signIn('recipe://callback')} 
+        onPress={()=> router.replace("/(auths)/registerScreen") }
          style={styles.button}>
           <Text
             style={{
@@ -86,7 +87,8 @@ const Landing = () => {
             Get Started
           </Text>
         </TouchableOpacity>
-        <Button title="Sign Out" onPress={async () => signOut()} />
+        <Button title="Sign Out" onPress={()=>{console.log("hello");
+        }} />
       </View>
     </GestureHandlerRootView>
   );

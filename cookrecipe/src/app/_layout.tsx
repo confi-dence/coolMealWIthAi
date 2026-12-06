@@ -1,35 +1,101 @@
-import { UserContent } from '@/content/UserContent';
-import { LogtoProvider, UserScope, type LogtoConfig } from '@logto/rn';
-import { useFonts } from 'expo-font';
-import { Stack } from "expo-router";
-import { useState } from 'react';
-export default function RootLayout() {
+import LoadingDialog from "@/component/LoadingDialog";
+import AuthProvider, { useAuth } from "@/content/AuthProvider";
+import Colors from "@/services/Colors";
+import { useFonts } from "expo-font";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+function RootNavigation() {
+  const { loading, session } = useAuth();
+  const router = useRouter();
+  const segments = useSegments();
 
-const config: LogtoConfig = {
-  endpoint: 'https://v7e8rq.logto.app/',
-  appId: 'x74kdh1e4nm1izb1kkgqj',
-  scopes:[
-    UserScope.Email,
-    UserScope.Profile
-  ]
-};
-  const [loaded, error] = useFonts({
-  'outfit': require("@/assets/fonts/Outfit-Regular.ttf"),
-  'outfit-bold': require("@/assets/fonts/Outfit-Bold.ttf"),
+  useEffect(() => {
+    if (loading) return;
 
-});
-const [user, setUser] = useState();
+    const inAuths = segments[0] === "(auths)";
+    const onLanding = segments[0] === "Landing";
+    const inTabs = segments[0] === "(tabs)";
+    const inRecipeCategories = segments[0] === "recipe-by-categories";
+    const recipeDetails = segments[0] === "recipe-details";
+    const video = segments[0] === "video-recipe";
+
+    // Do not redirect while the user is signing up,
+    // logging in, or verifying an OTP.
+    if (inAuths) return;
+
+    const isVerified = Boolean(session?.user?.email_confirmed_at);
+
+    if (isVerified) {
+      if (!inTabs && !inRecipeCategories && !recipeDetails && !video) {
+        router.replace("/(tabs)/Home");
+      }
+    } else {
+      if (!onLanding) {
+        router.replace("/Landing");
+      }
+    }
+  }, [loading, session, segments, router]);
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <LoadingDialog size="large" color={Colors.PRIMARY} />
+      </View>
+    );
+  }
+
   return (
-  <LogtoProvider config={config}>
-    <UserContent.Provider value={{user,setUser}}>
-    <Stack >
+    <Stack>
       <Stack.Screen name="Landing" options={{ headerShown: false }} />
-             <Stack.Screen name="index" options={{ headerShown: false }}/>   
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }}/>    
-          
-    </Stack>
-    </UserContent.Provider>
-  </LogtoProvider>
 
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+
+      <Stack.Screen
+        name="(auths)/registerScreen"
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="(auths)/loginScreen"
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen name="(auths)/otpScreen" options={{ headerShown: false }} />
+
+      <Stack.Screen
+        name="recipe-by-categories/index"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="recipe-details/index"
+        options={{
+          headerShown: false,
+        }}
+      />
+    </Stack>
   );
 }
+
+export default function RootLayout() {
+  const [loaded, error] = useFonts({
+    outfit: require("@/assets/fonts/Outfit-Regular.ttf"),
+    "outfit-bold": require("@/assets/fonts/Outfit-Bold.ttf"),
+  });
+
+  return (
+    <AuthProvider>
+      <RootNavigation />
+    </AuthProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});
