@@ -3,11 +3,16 @@ import axios from "axios";
 import OpenAI from "openai";
 import { Platform } from "react-native";
 const IS_PHYSICAL_DEVICE = true;
-
+const USE_LIVE_SERVER = true; 
 const getBaseUrl = () => {
-  if (IS_PHYSICAL_DEVICE) {
-    return process.env.EXPO_PUBLIC_PHYSICAL;
-  }
+  if (USE_LIVE_SERVER) {
+    return process.env.EXPO_PUBLIC_PRODUCTION;
+  } else {
+    if (IS_PHYSICAL_DEVICE) {
+      return process.env.EXPO_PUBLIC_PHYSICAL;
+    }
+
+
 
   return Platform.OS === "android"
     ? process.env.EXPO_PUBLIC_ANDROID
