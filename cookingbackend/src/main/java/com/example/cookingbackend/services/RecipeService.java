@@ -22,7 +22,13 @@ public class RecipeService {
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired RecipeRepository recipeRepository;
+    @Autowired
+    private RecipeRepository recipeRepository;
+
+    @Autowired
+    private CloudinaryService cloudinaryService;
+
+
 
     public Recipes createRecipe(int userId, String recipeName, String  description, List <JsonNode> ingredients, List <JsonNode>  steps, Integer calories, Integer cookTime, Integer serveTo, String imagePrompt, String recipeImage, List<JsonNode> categories){
         logger.info("creating Recipes" + userId);
@@ -40,7 +46,23 @@ public class RecipeService {
    recipes.setCookTime(cookTime);
    recipes.setServeTo(serveTo);
    recipes.setImagePrompt(imagePrompt);
-   recipes.setRecipeImage(recipeImage);
+//   recipes.setRecipeImage(recipeImage);
+        String storedImage = recipeImage;
+
+        if (recipeImage != null && !recipeImage.isBlank()) {
+
+            storedImage = recipeImage.trim();
+
+            if (storedImage.startsWith("data:image/")) {
+                // Upload Base64 image to Cloudinary
+                storedImage = cloudinaryService.uploadRecipeImage(storedImage);
+            } else if (!storedImage.startsWith("https://")
+                    && !storedImage.startsWith("http://")) {
+                throw new IllegalArgumentException("Invalid recipe image format");
+            }
+        }
+
+        recipes.setRecipeImage(storedImage);
    recipes.setCategory(categories);
 
    return  recipeRepository.save(recipes);

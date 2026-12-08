@@ -3,7 +3,7 @@ import axios from "axios";
 import OpenAI from "openai";
 import { Platform } from "react-native";
 const IS_PHYSICAL_DEVICE = true;
-const USE_LIVE_SERVER = true;
+const USE_LIVE_SERVER = __DEV__ ? false : true;
 const getBaseUrl = () => {
   if (USE_LIVE_SERVER) {
     return process.env.EXPO_PUBLIC_PRODUCTION;

@@ -271,6 +271,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   textInput: {
+    color: "#000000",
     backgroundColor: Colors.WHITE,
     width: "100%",
     borderRadius: 15,
@@ -283,6 +284,7 @@ const styles = StyleSheet.create({
   actionSheetContainer: {
     padding: 25,
   },
+
   recipeOptionContainer: {
     padding: 15,
     borderWidth: 0.2,
