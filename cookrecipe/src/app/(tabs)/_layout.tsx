@@ -41,7 +41,7 @@ const TabLayout = () => {
           ),
         }}
       />
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="Profile"
         options={{
           title: "Profile",
@@ -52,7 +52,7 @@ const TabLayout = () => {
             />
           ),
         }}
-      />
+      /> */}
     </Tabs>
   );
 };
