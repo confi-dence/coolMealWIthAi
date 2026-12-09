@@ -1,8 +1,7 @@
 {
   "expo": {
-    "name": "CookRecipe",
-    "slug": "CookRecipe",
-    "backgroundColor": "#ffffff",
+    "name": "cookrecipe",
+    "slug": "cookrecipe",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/splachScreenCM.png",
