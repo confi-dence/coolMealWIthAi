@@ -14,9 +14,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/splachScreenCM.png",
-        "backgroundImage": "./assets/images/splachScreenCM.png",
-        "monochromeImage": "./assets/images/splachScreenCM.png"
+        "foregroundImage": "./assets/images/splachScreenCM.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.stephytech.cookrecipe"
@@ -31,8 +29,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/splachScreenCM.png",
-          "imageWidth": 1000
+          "image": "./assets/images/splachScreenCM.png"
+          // "imageWidth": 300
         }
       ],
       "expo-web-browser",

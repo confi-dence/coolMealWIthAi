@@ -1,10 +1,11 @@
 import LoadingDialog from "@/component/LoadingDialog";
 import AuthProvider, { useAuth } from "@/content/AuthProvider";
 import Colors from "@/services/Colors";
+import { Image } from "@/ui/image";
 import { useFonts } from "expo-font";
-import { Stack, useRouter, useSegments } from "expo-router";
-import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { SplashScreen, Stack, useRouter, useSegments } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 function RootNavigation() {
   const { loading, session } = useAuth();
   const router = useRouter();
@@ -80,10 +81,41 @@ function RootNavigation() {
 }
 
 export default function RootLayout() {
+  const [isAppReady, setIsAppReady] = useState(false);
+
   const [loaded, error] = useFonts({
     outfit: require("@/assets/fonts/Outfit-Regular.ttf"),
     "outfit-bold": require("@/assets/fonts/Outfit-Bold.ttf"),
   });
+
+  useEffect(() => {
+    if (loaded) {
+      const timer = setTimeout(() => {
+        setIsAppReady(true);
+      }, 10000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [loaded, error]);
+
+  useEffect(() => {
+    if (isAppReady) {
+      SplashScreen.hideAsync();
+    }
+  }, [isAppReady]);
+
+  if (!isAppReady) {
+    return (
+      <View style={styles.customSplash}>
+        <Image
+          source={require("@/assets/images/splachScreenCM.png")}
+          style={{ width: 200, height: 200 }}
+          resizeMode="contain"
+        />
+        <Text>cookrecipe</Text>
+      </View>
+    );
+  }
 
   return (
     <AuthProvider>
@@ -97,5 +129,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  customSplash: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: Colors.WHITE,
   },
 });

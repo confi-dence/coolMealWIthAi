@@ -4,12 +4,11 @@ import { Marquee } from "@animatereactnative/marquee";
 
 // import { Button } from "expo-router/build/react-navigation";
 import { router } from "expo-router";
-import { Button, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { GestureHandlerRootView, } from "react-native-gesture-handler";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Colors from "../services/Colors";
 
 const Landing = () => {
-
   return (
     <GestureHandlerRootView>
       <View>
@@ -73,9 +72,10 @@ const Landing = () => {
         </Text>
 
         <TouchableOpacity
-        //  onPress={async () => signIn('recipe://callback')} 
-        onPress={()=> router.replace("/(auths)/registerScreen") }
-         style={styles.button}>
+          //  onPress={async () => signIn('recipe://callback')}
+          onPress={() => router.replace("/(auths)/registerScreen")}
+          style={styles.button}
+        >
           <Text
             style={{
               textAlign: "center",
@@ -87,8 +87,8 @@ const Landing = () => {
             Get Started
           </Text>
         </TouchableOpacity>
-        <Button title="Sign Out" onPress={()=>{console.log("hello");
-        }} />
+        {/* <Button title="Sign Out" onPress={()=>{console.log("hello");
+        }} /> */}
       </View>
     </GestureHandlerRootView>
   );
