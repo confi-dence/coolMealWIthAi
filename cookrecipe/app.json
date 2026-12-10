@@ -30,7 +30,6 @@
         {
           "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splachScreenCM.png"
-          // "imageWidth": 300
         }
       ],
       "expo-web-browser",

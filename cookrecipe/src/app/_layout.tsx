@@ -109,10 +109,10 @@ export default function RootLayout() {
       <View style={styles.customSplash}>
         <Image
           source={require("@/assets/images/splachScreenCM.png")}
-          style={{ width: 200, height: 200 }}
+          style={{ width: 300, height: 300 }}
           resizeMode="contain"
         />
-        <Text>cookrecipe</Text>
+        <Text style={styles.appName}>cookrecipe</Text>
       </View>
     );
   }
@@ -135,5 +135,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: Colors.WHITE,
+  },
+  appName: {
+    fontFamily: "outfit",
+    fontSize: 24,
+    marginTop: 20,
+    // color: Colors.PRIMARY,
   },
 });

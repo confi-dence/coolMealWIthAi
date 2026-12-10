@@ -19,6 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const loginRegister = () => {
   const router = useRouter();
@@ -61,101 +62,102 @@ const loginRegister = () => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={{
-          paddingBottom: 50,
-          flexGrow: 1,
-          justifyContent: "center",
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.WHITE }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {/* Register maually */}
-        <View style={{ gap: 15 }}>
-          <Text
-            style={{
-              fontSize: 24,
-              marginBottom: 25,
-              fontFamily: "outfit-bold",
-              alignSelf: "center",
-            }}
-          >
-            Sign In
-          </Text>
+        <ScrollView
+          style={styles.container}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+          }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Register maually */}
+          <View style={{ gap: 15 }}>
+            <Text
+              style={{
+                fontSize: 24,
+                marginBottom: 25,
+                fontFamily: "outfit-bold",
+                alignSelf: "center",
+              }}
+            >
+              Sign In
+            </Text>
 
-          {/* email */}
-          <Controller
-            name="email"
-            control={control}
-            render={({ field: { onChange, value } }) => (
-              <Input
-                keyboardType="email-address"
-                // errorMessage={errors?.email?.message as string}
-                autoCapitalize="none"
-                autoComplete="email"
-                label="Email Address"
-                placeholder="Enter your email"
-                value={value}
-                onChangeText={onChange}
-              />
-            )}
-          />
-          {/* password */}
-          <View>
+            {/* email */}
             <Controller
-              name="password"
+              name="email"
               control={control}
               render={({ field: { onChange, value } }) => (
                 <Input
-                  isPassword
-                  secureTextEntry
-                  label="Password"
-                  placeholder="Enter your password"
+                  keyboardType="email-address"
+                  // errorMessage={errors?.email?.message as string}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  label="Email Address"
+                  placeholder="Enter your email"
                   value={value}
-                  //   errorMessage={errors?.password?.message as string}
                   onChangeText={onChange}
                 />
               )}
             />
-            <Text style={[styles.footer, { textAlign: "right" }]}>
-              forget password
-            </Text>
-          </View>
+            {/* password */}
+            <View>
+              <Controller
+                name="password"
+                control={control}
+                render={({ field: { onChange, value } }) => (
+                  <Input
+                    isPassword
+                    secureTextEntry
+                    label="Password"
+                    placeholder="Enter your password"
+                    value={value}
+                    //   errorMessage={errors?.password?.message as string}
+                    onChangeText={onChange}
+                  />
+                )}
+              />
+              <Text style={[styles.footer, { textAlign: "right" }]}>
+                forget password
+              </Text>
+            </View>
 
-          <Button
-            onPress={handleSubmit(OnSubmit)}
-            //  onPress={async () => signIn('recipe://callback')}
-            // onPress={()=> router.replace("/(auths)/loginRegister") }
-            label={"Sign In"}
-            // icon={"sparkles"}
-            loading={loading}
-            disabled={!isEnabled || loading}
-          />
-        </View>
-        {/* Register with goggle */}
-        <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
-          <Text style={{ fontFamily: "outfit" }}>OR</Text>
-          <TouchableOpacity onPress={signInWithGoogle}>
-            <Image
-              source={ImageIconPack.google}
-              style={{ height: 30, width: 30 }}
+            <Button
+              onPress={handleSubmit(OnSubmit)}
+              //  onPress={async () => signIn('recipe://callback')}
+              // onPress={()=> router.replace("/(auths)/loginRegister") }
+              label={"Sign In"}
+              // icon={"sparkles"}
+              loading={loading}
+              disabled={!isEnabled || loading}
             />
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-      <TouchableOpacity
-        onPress={() => router.replace("/(auths)/registerScreen")}
-      >
-        <Text style={[styles.footer, { textAlign: "center" }]}>
-          don't have an account? Sign Up
-        </Text>
-      </TouchableOpacity>
-    </KeyboardAvoidingView>
+          </View>
+          {/* Register with goggle */}
+          <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
+            <Text style={{ fontFamily: "outfit" }}>OR</Text>
+            <TouchableOpacity onPress={signInWithGoogle}>
+              <Image
+                source={ImageIconPack.google}
+                style={{ height: 30, width: 30 }}
+              />
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+        <TouchableOpacity
+          onPress={() => router.replace("/(auths)/registerScreen")}
+        >
+          <Text style={[styles.footer, { textAlign: "center" }]}>
+            don't have an account? Sign Up
+          </Text>
+        </TouchableOpacity>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
@@ -164,7 +166,6 @@ const styles = StyleSheet.create({
     // flex:1 ,
     // justifyContent:"center",
     paddingHorizontal: 30,
-    paddingTop: 20,
     gap: 15,
     backgroundColor: Colors.WHITE,
   },
@@ -175,7 +176,6 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   footer: {
-    paddingBottom: 30,
     color: Colors.PRIMARY,
     backgroundColor: Colors.WHITE,
   },
