@@ -28,7 +28,7 @@ public class RecipeService {
     @Autowired
     private CloudinaryService cloudinaryService;
 
-
+    // Post  creating new recipes
 
     public Recipes createRecipe(int userId, String recipeName, String  description, List <JsonNode> ingredients, List <JsonNode>  steps, Integer calories, Integer cookTime, Integer serveTo, String imagePrompt, String recipeImage, List<JsonNode> categories){
         logger.info("creating Recipes" + userId);
@@ -68,10 +68,20 @@ public class RecipeService {
    return  recipeRepository.save(recipes);
     }
 
-    //Get
+    //Get recipes my category name
     public List <Recipes>  getRecipesByCategoryName(String categoryName){
-        logger.info("getting Recipes by CatgoryName" + categoryName);
+        logger.info("getting Recipes by CatgoryName " + categoryName);
         return recipeRepository.findAllByCategory(categoryName);
+    }
+
+
+
+    //get all recipes List
+
+    public  List<Recipes> getAllRecipesList(){
+        logger.info("Getting All Recipes()");
+        return recipeRepository.findAll();
+
     }
 
     public RecipeVideoResponse getRecipeVideoData(Integer recipeId) {
@@ -85,14 +95,6 @@ public class RecipeService {
                 recipe.getIngredients(),
                 recipe.getSteps()
         );
-    }
-
-    //get
-
-    public  List<Recipes> getAllRecipesList(){
-        logger.info("Getting All Recipes()");
-        return recipeRepository.findAll();
-
     }
 
     public void saveRecipeVideoUrl(Integer recipeId, String videoUrl) {
@@ -113,7 +115,7 @@ public class RecipeService {
 
 
 
-    // get
+    // get to get frist number(7) of recipes by UserID
     public List<Recipes> getRecentRecipesByUserId(int userId, int startPage, int endPage, int size){
         logger.info("Getting the most recent recipes for user: " + userId);
         List<Recipes> combinedResults = new ArrayList<>();
@@ -127,4 +129,13 @@ public class RecipeService {
         }
         return combinedResults;
     }
+
+    // get all recipes by userID
+
+    public List<Recipes> getRecipesByUserID(int userId){
+        logger.info("Getting all recipe by UserId:"+ userId);
+        return recipeRepository.findAllByUser_IdOrderByIdDesc(userId);
+    }
+
+
 }

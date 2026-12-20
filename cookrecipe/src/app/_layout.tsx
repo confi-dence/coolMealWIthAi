@@ -92,7 +92,7 @@ export default function RootLayout() {
     if (loaded) {
       const timer = setTimeout(() => {
         setIsAppReady(true);
-      }, 10000);
+      }, 5000);
 
       return () => clearTimeout(timer);
     }
@@ -109,8 +109,8 @@ export default function RootLayout() {
       <View style={styles.customSplash}>
         <Image
           source={require("@/assets/images/splachScreenCM.png")}
-          style={{ width: 300, height: 300 }}
-          resizeMode="contain"
+          style={{ width: 200, height: 200 }}
+          contentFit="contain"
         />
         <Text style={styles.appName}>cookrecipe</Text>
       </View>

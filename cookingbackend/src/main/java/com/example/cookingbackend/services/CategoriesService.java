@@ -24,7 +24,7 @@ public class CategoriesService {
     }
 
     public Optional<Categories> gettingCategoriesById(int id){
-        logger.info("Getting transaction category by id:"+ id);
+        logger.info("Getting transaction category by id: "+ id);
         return categoriesRepository.findById(id);
     }
 

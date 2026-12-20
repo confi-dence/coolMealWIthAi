@@ -67,11 +67,11 @@ public class RecipesController {
         return ResponseEntity.ok(savedRecipe);
     }
 
-    //Get
+    //GET request
 
     @GetMapping("/{categoryName}")
 
-    public ResponseEntity<List<Recipes>> getRecipesById(@PathVariable String categoryName){
+    public ResponseEntity<List<Recipes>> getRecipesByCategoryId(@PathVariable String categoryName){
         logger.info("getting all transactin categores with id:"+ categoryName);
         List<Recipes> transactionCategoryOptional = recipeService.getRecipesByCategoryName(categoryName);
 
@@ -85,7 +85,7 @@ public class RecipesController {
         return  ResponseEntity.status(HttpStatus.OK).body(categories);
     }
 
-    //get
+
     @GetMapping("/recent/user")
     public ResponseEntity<List<Recipes>> getRecentRecipesByUserId(
             @AuthenticationPrincipal Jwt jwt,
@@ -112,6 +112,24 @@ public class RecipesController {
         return ResponseEntity.status(HttpStatus.OK).body(recentTransactionList);
     }
 
+    //get
+
+
+    @GetMapping("/allrecipes/userId")
+
+    public ResponseEntity <List<Recipes>> getAllRecipesByUserId(@AuthenticationPrincipal Jwt jwt){
+
+        String email = jwt.getClaimAsString("email");
+        Optional<User> userOpt = userService.getUserByEmail(email);
+        Integer userId = userOpt.get().getId();
+
+        logger.info("getting all Recipes By userId: "+ userId);
+        List<Recipes> recipes = recipeService.getRecipesByUserID(userId);
+
+        return  ResponseEntity.status(HttpStatus.OK).body(recipes);
+    }
+
+
 
 //    @PostMapping("/{recipeId}/video")
 //    public ResponseEntity<Map> generateRecipeVideo(
@@ -132,6 +150,8 @@ public class RecipesController {
 //
 //        return ResponseEntity.ok(response);
 //    }
+
+    //
 
     @PostMapping("/{recipeId}/video")
     public ResponseEntity<?> generateRecipeVideo(

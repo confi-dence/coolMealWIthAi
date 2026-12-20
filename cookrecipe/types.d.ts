@@ -36,3 +36,12 @@ interface createRecipe {
   };
 }
 interface GetAllRecipes extends createRecipe {}
+
+interface favoriteRecipe {
+  // user: {
+  //   id: userId;
+  // };
+  recipes: {
+    id: number;
+  };
+}

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RecipeRepository extends JpaRepository<Recipes, Integer> {
+
     @Query(value = """
     SELECT *
     FROM app.recipes
@@ -17,7 +18,11 @@ public interface RecipeRepository extends JpaRepository<Recipes, Integer> {
     List<Recipes> findAllByCategory(String categoryName);
 
 
+//    to get user first eg 7 element
+
     List <Recipes> findAllByUser_IdOrderByIdDesc(int userId, Pageable pageable);
+// to get all recipes by userID
+    List <Recipes>  findAllByUser_IdOrderByIdDesc(int userId);
 }
 // @Query(value = """
 //    SELECT *

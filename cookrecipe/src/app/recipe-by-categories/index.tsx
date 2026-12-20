@@ -18,9 +18,11 @@ const RecipeByCategories = () => {
   }, [categoryName]);
 
   const GetRecipeListByCategory = async () => {
+    setLoading(true);
     const result = await GlobalApi.GetRecipeByCategories(categoryName);
     console.log("food", result.data);
     setRecipeList(result.data);
+    setLoading(false);
   };
 
   return (

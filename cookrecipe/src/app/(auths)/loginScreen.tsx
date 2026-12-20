@@ -123,9 +123,18 @@ const loginRegister = () => {
                   />
                 )}
               />
-              <Text style={[styles.footer, { textAlign: "right" }]}>
-                forget password
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  Alert.alert(
+                    "Coming Soon",
+                    "Sorry, the password reset feature is not available yet.",
+                  );
+                }}
+              >
+                <Text style={[styles.footer, { textAlign: "right" }]}>
+                  forget password
+                </Text>
+              </TouchableOpacity>
             </View>
 
             <Button
@@ -141,11 +150,23 @@ const loginRegister = () => {
           {/* Register with goggle */}
           <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
             <Text style={{ fontFamily: "outfit" }}>OR</Text>
-            <TouchableOpacity onPress={signInWithGoogle}>
+            <TouchableOpacity
+              onPress={() => {
+                Alert.alert(
+                  "Coming Soon",
+                  "Sorry, sign in with google is not available yet.",
+                );
+              }}
+              // onPress={signInWithGoogle}
+              style={styles.googleContainer}
+            >
               <Image
                 source={ImageIconPack.google}
                 style={{ height: 30, width: 30 }}
               />
+              <Text style={{ fontFamily: "outfit-bold", fontSize: 18 }}>
+                Sign in with Google
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -178,6 +199,16 @@ const styles = StyleSheet.create({
   footer: {
     color: Colors.PRIMARY,
     backgroundColor: Colors.WHITE,
+  },
+  googleContainer: {
+    borderWidth: 1,
+    flexDirection: "row",
+    width: "100%",
+    borderColor: Colors.PRIMARY,
+    borderRadius: 10,
+    gap: 10,
+    padding: 10,
+    justifyContent: "center",
   },
 });
 

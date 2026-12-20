@@ -98,7 +98,7 @@ const GetAllRecipeList = async (recipesList: GetAllRecipes) =>
   });
 
 //get recet recipes
-const getRecentRecipes = async (id: number) =>
+const getRecentRecipes = async () =>
   await AxiosClient.get(`recipes/recent/user`, {
     params: {
       startPage: 0,
@@ -110,6 +110,25 @@ const getRecentRecipes = async (id: number) =>
 
 const GetRecipeVideoData = async (recipeId: number) =>
   await AxiosClient.get(`recipes/${recipeId}/video-data`);
+
+// get all recipes by userId
+
+const GetAllRecipesByUserId = async () =>
+  await AxiosClient.get(`recipes/allrecipes/userId`);
+
+// post
+
+const postFavoriteRecipe = async (data: favoriteRecipe) =>
+  await AxiosClient.post(`favourite-recipes`, data);
+
+//delete
+
+const deleteFavoriteRecipe = async (id: number) =>
+  await AxiosClient.delete(`favourite-recipes/delete/${id}`);
+
+// get
+const getFavoriteRecipeByUserID = async () =>
+  await AxiosClient.get(`favourite-recipes/userId`);
 
 // Ai
 
@@ -207,4 +226,8 @@ export default {
   GetRecipeVideoData,
   GetAllRecipeList,
   getRecentRecipes,
+  GetAllRecipesByUserId,
+  postFavoriteRecipe,
+  deleteFavoriteRecipe,
+  getFavoriteRecipeByUserID,
 };

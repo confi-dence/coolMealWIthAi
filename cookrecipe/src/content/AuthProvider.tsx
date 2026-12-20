@@ -52,6 +52,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       password,
       options: {
         data: {
+          emailRedirectTo: "recipe://auth/callback",
           full_name: name, // save in superbase
         },
       },

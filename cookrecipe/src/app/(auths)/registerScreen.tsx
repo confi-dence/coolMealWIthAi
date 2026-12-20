@@ -40,14 +40,20 @@ const registerScreen = () => {
   const { signUp, signInWithGoogle } = useAuth();
 
   const OnSubmit = async (data: any) => {
+    const cleanName = data.name?.trim();
+    const cleanEmail = data.email?.trim().toLowerCase();
+
     // Check if passwords match
     if (data.password !== data.Repassword) {
       Alert.alert("Error", "Passwords do not match!");
       return;
     }
+    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+    if (!cleanEmail || !gmailRegex.test(cleanEmail)) {
+      Alert.alert("Invalid Email", "Please enter a valid email address.");
+      return;
+    }
 
-    const cleanName = data.name?.trim();
-    const cleanEmail = data.email?.trim().toLowerCase();
     try {
       setLoading(true);
       await signUp(cleanEmail, data.password, cleanName);
@@ -97,7 +103,7 @@ const registerScreen = () => {
 
       if (error.message?.toLowerCase().includes("password")) {
         errorMessage =
-          "password must include 8 chartere, a number and capital Letter , and a number";
+          "password must include 8 character, a number and capital Letter , and a number";
       } else if (error.message?.toLowerCase().includes("already registered")) {
         errorMessage =
           "This email address already has an account. Please log in instead.";
@@ -166,7 +172,7 @@ const registerScreen = () => {
                   autoCapitalize="none"
                   autoComplete="email"
                   label="Email Address"
-                  placeholder="Enter your email"
+                  placeholder="example@gmail.com"
                   value={value}
                   onChangeText={onChange}
                 />
@@ -216,11 +222,23 @@ const registerScreen = () => {
           {/* Register with goggle */}
           <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
             <Text style={{ fontFamily: "outfit" }}>OR</Text>
-            <TouchableOpacity onPress={signInWithGoogle}>
+            <TouchableOpacity
+              onPress={() => {
+                Alert.alert(
+                  "Coming Soon",
+                  "Sorry, sign up with google is not available yet.",
+                );
+              }}
+              // onPress={signInWithGoogle}
+              style={styles.googleContainer}
+            >
               <Image
                 source={ImageIconPack.google}
                 style={{ height: 30, width: 30 }}
               />
+              <Text style={{ fontFamily: "outfit-bold", fontSize: 18 }}>
+                Sign up with Google
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -252,6 +270,16 @@ const styles = StyleSheet.create({
     color: Colors.PRIMARY,
     backgroundColor: Colors.WHITE,
     fontFamily: "outfit",
+  },
+  googleContainer: {
+    borderWidth: 1,
+    flexDirection: "row",
+    width: "100%",
+    borderColor: Colors.PRIMARY,
+    borderRadius: 10,
+    gap: 10,
+    padding: 10,
+    justifyContent: "center",
   },
 });
 

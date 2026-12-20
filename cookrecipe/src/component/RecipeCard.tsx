@@ -6,7 +6,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 
 // import { Colors } from "../../example/src/constants/theme";
 
-const RecipeCard = ({ recipe }: any) => {
+const RecipeCard = ({ recipe, favoriteId }: any) => {
   const rounter = useRouter();
   return (
     <TouchableOpacity

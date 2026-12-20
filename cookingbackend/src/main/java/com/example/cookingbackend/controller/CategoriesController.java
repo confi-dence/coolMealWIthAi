@@ -33,7 +33,7 @@ public class CategoriesController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Categories> getCategoriesById(@PathVariable int id){
-        logger.info("getting all categores with id:"+ id);
+        logger.info("getting all categores with id: "+ id);
         Optional<Categories> categoriesOptional = categoriesService.gettingCategoriesById(id);
 
         if (categoriesOptional.isEmpty())

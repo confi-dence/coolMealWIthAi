@@ -7,6 +7,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Configuration
 public class SecurityConfig {
@@ -40,13 +41,26 @@ public class SecurityConfig {
                                         "/api/v1/categories",
                                         "/api/v1/categories/**",
                                         "/api/v1/recipes/**",
-                                        "/api/v1/recipes"
+                                        "/api/v1/recipes",
+                                        "/api/v1/favourite-recipes/**"
+
+
                                 ).permitAll()
 
                                 // Allow public POST requests
                                 .requestMatchers(
                                         HttpMethod.POST,
-                                        "/api/v1/recipes"
+                                        "/api/v1/recipes",
+                                        "/api/v1/favourite-recipes"
+
+                                ).permitAll()
+
+                                .requestMatchers(
+                                        HttpMethod.DELETE,
+                                        "/api/v1/favourite-recipes",
+                                        "/api/v1/favourite-recipes/**"
+
+
                                 ).permitAll()
 
                                 // Protect everything else
