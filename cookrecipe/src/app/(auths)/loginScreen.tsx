@@ -1,9 +1,7 @@
-import { ImageIconPack } from "@/assets/images";
 import Button from "@/component/Button";
 import { useAuth } from "@/content/AuthProvider";
 import Colors from "@/services/Colors";
 import GlobalApi from "@/services/GlobalApi";
-import { Image } from "@/ui/image";
 import { Input } from "@/ui/input";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -148,7 +146,7 @@ const loginRegister = () => {
             />
           </View>
           {/* Register with goggle */}
-          <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
+          {/* <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
             <Text style={{ fontFamily: "outfit" }}>OR</Text>
             <TouchableOpacity
               onPress={() => {
@@ -168,7 +166,7 @@ const loginRegister = () => {
                 Sign in with Google
               </Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
         </ScrollView>
         <TouchableOpacity
           onPress={() => router.replace("/(auths)/registerScreen")}
