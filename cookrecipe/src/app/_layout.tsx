@@ -92,7 +92,7 @@ export default function RootLayout() {
     if (loaded) {
       const timer = setTimeout(() => {
         setIsAppReady(true);
-      }, 5000);
+      }, 2000);
 
       return () => clearTimeout(timer);
     }
