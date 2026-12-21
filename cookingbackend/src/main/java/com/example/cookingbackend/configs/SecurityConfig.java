@@ -32,9 +32,10 @@ public class SecurityConfig {
 
                                 // Allow OPTIONS requests
                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-//                                .requestMatchers("/api/v1/app-status").permitAll()
+                                .requestMatchers("/api/v1/app-status").permitAll()
                                 // Allow public Auth endpoints
                                 .requestMatchers("/api/v1/auth/**").permitAll()
+
 
                                 // Allow public GET requests
                                 .requestMatchers(
