@@ -97,19 +97,38 @@ const registerScreen = () => {
     } catch (error: any) {
       console.log("Signup error:", error);
 
-      let errorMessage = "Unable to create your account. Please try again.";
+      const message = error?.message || "";
+      const lowerMessage = message.toLowerCase();
 
-      if (error.message?.toLowerCase().includes("password")) {
-        errorMessage =
-          "password must include 8 character, a number and capital Letter , and a number";
-      } else if (error.message?.toLowerCase().includes("already registered")) {
-        errorMessage =
-          "This email address already has an account. Please log in instead.";
-      } else {
-        errorMessage = error.message || errorMessage;
+      if (
+        message.includes("Network request failed") ||
+        message.includes("fetch failed") ||
+        message.includes("UnknownHostException") ||
+        message.includes("Failed to fetch")
+      ) {
+        Alert.alert(
+          "Connection Error",
+          "Unable to connect. Please check your internet connection and try again.",
+        );
+        return;
+      } else if (lowerMessage.includes("password")) {
+        Alert.alert(
+          "Signup failed",
+          "Password must include at least 8 characters, a number, an uppercase letter, and a special character.",
+        );
+        return;
+      } else if (lowerMessage.includes("already registered")) {
+        Alert.alert(
+          "Signup failed",
+          "This email address already has an account. Please log in instead.",
+        );
+        return;
       }
 
-      Alert.alert("SignUp failed", errorMessage);
+      Alert.alert(
+        "Signup failed",
+        "Unable to create your account. Please try again.",
+      );
     } finally {
       setLoading(false);
     }

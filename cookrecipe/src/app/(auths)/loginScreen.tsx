@@ -29,9 +29,11 @@ const loginRegister = () => {
   const email = watch("email");
   const isEnabled = Boolean(email?.trim() && password?.trim());
   const { signIn, signInWithGoogle } = useAuth();
+
   const OnSubmit = async (data: any) => {
     try {
       setLoading(true);
+
       await signIn(data.email, data.password);
 
       const profile = await GlobalApi.loginUser();
@@ -44,16 +46,26 @@ const loginRegister = () => {
           recipeData: JSON.stringify(data.id),
         },
       });
+
       console.log("Success! Submitted Data:", data.id);
     } catch (error: any) {
-      console.log("Login error:", error.response?.data || error.message);
+      console.log("Login error:", error);
 
-      Alert.alert(
-        "Login failed",
-        error.response?.status === 404
-          ? "Your profile was not found in the database."
-          : error.message || "Something went wrong.",
-      );
+      const message = error?.message || "";
+
+      if (
+        message.includes("Network request failed") ||
+        message.includes("fetch failed") ||
+        message.includes("UnknownHostException") ||
+        message.includes("Failed to fetch")
+      ) {
+        Alert.alert(
+          "Connection Error",
+          "Unable to connect. Please check your internet connection and try again.",
+        );
+      } else {
+        Alert.alert("Login Failed", "Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
