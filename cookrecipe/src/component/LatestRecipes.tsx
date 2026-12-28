@@ -3,10 +3,11 @@ import GlobalApi from "@/services/GlobalApi";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, Text, View } from "react-native";
+import EmptySpace from "./EmptySpace";
 import RecipeCardHome from "./RecipeCardHome";
 
 const LatestRecipes = () => {
-  const [LatestRecipes, setLatestRecipes] = useState<any | null>([]);
+  const [LatestRecipes, setLatestRecipes] = useState<any[]>([]);
   const rounter = useRouter();
   useEffect(() => {
     getRecentRecipes();
@@ -31,18 +32,21 @@ const LatestRecipes = () => {
       >
         Latest Recipes
       </Text>
-      <FlatList
-        data={LatestRecipes}
-        horizontal={true}
-        showsHorizontalScrollIndicator={false}
-        // numColumns={2}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={({ item }: any) => (
-          <View>
-            <RecipeCardHome recipe={item} />
-          </View>
-        )}
-      />
+      <View style={{ justifyContent: "center", alignItems: "center" }}>
+        <FlatList
+          data={LatestRecipes}
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          // numColumns={2}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({ item }: any) => (
+            <View>
+              <RecipeCardHome recipe={item} />
+            </View>
+          )}
+          ListEmptyComponent={<EmptySpace height={200} weight={200} />}
+        />
+      </View>
     </View>
   );
 };

@@ -130,27 +130,6 @@ public class RecipesController {
     }
 
 
-
-//    @PostMapping("/{recipeId}/video")
-//    public ResponseEntity<Map> generateRecipeVideo(
-//            @PathVariable Integer recipeId) {
-//
-//        Map response = agnesVideoService.generateRecipeVideo(recipeId);
-//
-//        return ResponseEntity
-//                .status(HttpStatus.ACCEPTED)
-//                .body(response);
-//    }
-
-//    @GetMapping("/video-status/{videoId}")
-//    public ResponseEntity<Map> checkVideoStatus(
-//            @PathVariable String videoId) {
-//
-//        Map response = agnesVideoService.checkVideoStatus(videoId);
-//
-//        return ResponseEntity.ok(response);
-//    }
-
     //
 
     @PostMapping("/{recipeId}/video")

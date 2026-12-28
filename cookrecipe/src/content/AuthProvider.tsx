@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { Session, User } from "@supabase/supabase-js";
+import { makeRedirectUri } from "expo-auth-session";
+import * as WebBrowser from "expo-web-browser";
 import { useContext, useEffect, useState } from "react";
 import { UserContent } from "./UserContent";
 
@@ -11,6 +13,8 @@ export interface AuthContextType {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  signUpWithGoogle: () => Promise<void>;
+
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
 }
 
@@ -79,15 +83,82 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signInWithGoogle = async () => {
+    const redirectTo = makeRedirectUri({
+      scheme: "recipe",
+      path: "Home",
+    });
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: "recipe://tabs/Home",
+        redirectTo,
+        skipBrowserRedirect: true,
       },
     });
 
     if (error) {
       throw error;
+    }
+
+    if (data?.url) {
+      const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+
+      if (res.type === "success" && res.url) {
+        const hash = res.url.split("#")[1];
+        if (hash) {
+          const params = new URLSearchParams(hash);
+          const access_token = params.get("access_token");
+          const refresh_token = params.get("refresh_token");
+
+          if (access_token && refresh_token) {
+            const { error: sessionError } = await supabase.auth.setSession({
+              access_token,
+              refresh_token,
+            });
+
+            if (sessionError) throw sessionError;
+          }
+        }
+      }
+    }
+  };
+
+  const signUpWithGoogle = async () => {
+    const redirectTo = makeRedirectUri({
+      scheme: "recipe",
+      path: "Home",
+    });
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+        skipBrowserRedirect: true,
+      },
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    if (data?.url) {
+      const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+
+      if (res.type === "success" && res.url) {
+        const hash = res.url.split("#")[1];
+        if (hash) {
+          const params = new URLSearchParams(hash);
+          const access_token = params.get("access_token");
+          const refresh_token = params.get("refresh_token");
+
+          if (access_token && refresh_token) {
+            const { error: sessionError } = await supabase.auth.setSession({
+              access_token,
+              refresh_token,
+            });
+
+            if (sessionError) throw sessionError;
+          }
+        }
+      }
     }
   };
 
@@ -140,6 +211,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         verifyOtp,
         resendOtp,
         signInWithGoogle,
+        signUpWithGoogle,
       }}
     >
       {children}
@@ -156,3 +228,16 @@ export const useAuth = () => {
 };
 
 export default AuthProvider;
+
+// const signInWithGoogle = async () => {
+//   const { data, error } = await supabase.auth.signInWithOAuth({
+//     provider: "google",
+//     options: {
+//       redirectTo: "recipe://tabs/Home",
+//     },
+//   });
+
+//   if (error) {
+//     throw error;
+//   }
+// };

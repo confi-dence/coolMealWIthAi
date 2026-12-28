@@ -5,6 +5,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 
+import EmptySpace from "@/component/EmptySpace";
 import BackButton from "../backIcon/backbuttton";
 
 const RecipeByCategories = () => {
@@ -46,6 +47,13 @@ const RecipeByCategories = () => {
           onRefresh={GetRecipeListByCategory}
           showsVerticalScrollIndicator={false}
           numColumns={2}
+          ListEmptyComponent={
+            <EmptySpace
+              height={300}
+              weight={300}
+              message={`Your ${categoryName} recipes will appear here..`}
+            />
+          }
           renderItem={({ item, index }) => (
             <View style={{ flex: 1 }}>
               <RecipeCard recipe={item} />

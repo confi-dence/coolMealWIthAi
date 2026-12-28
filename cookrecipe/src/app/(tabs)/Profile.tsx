@@ -15,6 +15,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function CookbookScreen() {
   const { user: supabaseUser, signOut } = useAuth();
   const rounter = useRouter();
+  const displayPicture =
+    supabaseUser?.user_metadata?.avatar_url ||
+    "https://via.placeholder.com/150";
 
   const options = [
     {
@@ -52,7 +55,7 @@ export default function CookbookScreen() {
       <Text style={{ fontFamily: "outfit-bold", fontSize: 30 }}>Profile</Text>
       <View style={{ display: "flex", marginTop: 20, alignItems: "center" }}>
         <Image
-          source={{ uri: "https://via.placeholder.com/150" }}
+          source={displayPicture}
           style={{ width: 80, height: 80, borderRadius: 99 }}
         />
         <Text

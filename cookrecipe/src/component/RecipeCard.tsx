@@ -2,12 +2,14 @@ import Colors from "@/services/Colors";
 import { Image } from "@/ui/image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 
 // import { Colors } from "../../example/src/constants/theme";
 
 const RecipeCard = ({ recipe, favoriteId }: any) => {
   const rounter = useRouter();
+  const [cardList, setCarList] = useState<any>();
   return (
     <TouchableOpacity
       onPress={() =>

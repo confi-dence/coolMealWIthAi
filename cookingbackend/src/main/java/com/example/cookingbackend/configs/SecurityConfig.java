@@ -32,38 +32,20 @@ public class SecurityConfig {
 
                                 // Allow OPTIONS requests
                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                .requestMatchers("/api/v1/app-status").permitAll()
-                                // Allow public Auth endpoints
-                                .requestMatchers("/api/v1/auth/**").permitAll()
+//
+//                                // Allow public GET requests
+//                                .requestMatchers(
+//                                        HttpMethod.GET,
+//                                        "/api/v1/categories",
+//                                        "/api/v1/categories/**",
+//                                        "/api/v1/recipes/**",
+//                                        "/api/v1/recipes",
+//                                        "/api/v1/favourite-recipes/**"
+//
+//
+//                                ).permitAll()
 
 
-                                // Allow public GET requests
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/categories",
-                                        "/api/v1/categories/**",
-                                        "/api/v1/recipes/**",
-                                        "/api/v1/recipes",
-                                        "/api/v1/favourite-recipes/**"
-
-
-                                ).permitAll()
-
-                                // Allow public POST requests
-                                .requestMatchers(
-                                        HttpMethod.POST,
-                                        "/api/v1/recipes",
-                                        "/api/v1/favourite-recipes"
-
-                                ).permitAll()
-
-                                .requestMatchers(
-                                        HttpMethod.DELETE,
-                                        "/api/v1/favourite-recipes",
-                                        "/api/v1/favourite-recipes/**"
-
-
-                                ).permitAll()
 
                                 // Protect everything else
                                 .anyRequest().authenticated()

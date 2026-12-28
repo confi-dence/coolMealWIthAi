@@ -1,3 +1,4 @@
+import EmptySpace from "@/component/EmptySpace";
 import RecipeCard from "@/component/RecipeCard";
 import Colors from "@/services/Colors";
 import GlobalApi from "@/services/GlobalApi";
@@ -73,6 +74,18 @@ export default function CookbookScreen() {
             <RecipeCard recipe={item} />
           </View>
         )}
+        ListEmptyComponent={
+          <EmptySpace
+            height={300}
+            weight={300}
+            title={activeTab === 1 ? "No Recipes Yet!" : "No Saved Recipes!"}
+            message={
+              activeTab === 1
+                ? "Start creating delicious recipes and they will appear here."
+                : "You haven't saved any recipes yet. Explore and bookmark your favourites!"
+            }
+          />
+        }
       />
     </SafeAreaView>
   );

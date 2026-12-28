@@ -1,7 +1,10 @@
+import { ImageIconPack } from "@/assets/images";
 import Button from "@/component/Button";
 import { useAuth } from "@/content/AuthProvider";
+import { supabase } from "@/lib/supabase";
 import Colors from "@/services/Colors";
 import GlobalApi from "@/services/GlobalApi";
+import { Image } from "@/ui/image";
 import { Input } from "@/ui/input";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -29,6 +32,7 @@ const loginRegister = () => {
   const email = watch("email");
   const isEnabled = Boolean(email?.trim() && password?.trim());
   const { signIn, signInWithGoogle } = useAuth();
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const OnSubmit = async (data: any) => {
     try {
@@ -68,6 +72,38 @@ const loginRegister = () => {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      setGoogleLoading(true);
+      await signInWithGoogle();
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData.session) {
+        await GlobalApi.loginUser();
+        router.replace("/(tabs)/Home");
+      }
+    } catch (error: any) {
+      console.log("Login error:", error);
+      const message = error?.message || "";
+
+      if (
+        message.includes("Network request failed") ||
+        message.includes("fetch failed") ||
+        message.includes("UnknownHostException") ||
+        message.includes("Failed to fetch")
+      ) {
+        Alert.alert(
+          "Connection Error",
+          "Unable to connect. Please check your internet connection and try again.",
+        );
+      } else {
+        Alert.alert("Login Failed", "Something went wrong. Please try again.");
+      }
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -158,27 +194,25 @@ const loginRegister = () => {
             />
           </View>
           {/* Register with goggle */}
-          {/* <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
+          <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
             <Text style={{ fontFamily: "outfit" }}>OR</Text>
             <TouchableOpacity
-              onPress={() => {
-                Alert.alert(
-                  "Coming Soon",
-                  "Sorry, sign in with google is not available yet.",
-                );
-              }}
-              // onPress={signInWithGoogle}
-              style={styles.googleContainer}
+              onPress={handleGoogleSignIn}
+              disabled={googleLoading}
+              style={[
+                styles.googleContainer,
+                googleLoading && { opacity: 0.6 },
+              ]}
             >
               <Image
                 source={ImageIconPack.google}
                 style={{ height: 30, width: 30 }}
               />
               <Text style={{ fontFamily: "outfit-bold", fontSize: 18 }}>
-                Sign in with Google
+                {googleLoading ? "Signing in..." : "Sign in with Google"}
               </Text>
             </TouchableOpacity>
-          </View> */}
+          </View>
         </ScrollView>
         <TouchableOpacity
           onPress={() => router.replace("/(auths)/registerScreen")}

@@ -9,11 +9,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function HomeScreen() {
   return (
     <SafeAreaView
-      style={{ flex: 1, marginBottom: 10 }}
-      edges={["top", "left", "right"]}
+      style={{ flex: 1, backgroundColor: Colors.WHITE }}
+      // edges={["top", "left", "right"]}
     >
       <FlatList
         data={[]}
+        showsVerticalScrollIndicator={false}
         renderItem={() => null}
         ListHeaderComponent={
           <ScrollView style={{ backgroundColor: Colors.WHITE, marginTop: 20 }}>

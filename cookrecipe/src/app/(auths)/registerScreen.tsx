@@ -1,12 +1,16 @@
+import { ImageIconPack } from "@/assets/images";
 import Button from "@/component/Button";
 import { useAuth } from "@/content/AuthProvider";
 import { supabase } from "@/lib/supabase";
 import Colors from "@/services/Colors";
 import GlobalApi from "@/services/GlobalApi";
+import { Image } from "@/ui/image";
 import { Input } from "@/ui/input";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+
 import { Controller, useForm } from "react-hook-form";
+
 import {
   Alert,
   KeyboardAvoidingView,
@@ -32,10 +36,12 @@ const registerScreen = () => {
   const name = watch("name");
   const email = watch("email");
 
+  const [googleLoading, setGoogleLoading] = useState(false);
+
   const isEnabled = Boolean(
     name?.trim() && email?.trim() && password?.trim() && repassword?.trim(),
   );
-  const { signUp, signInWithGoogle } = useAuth();
+  const { signUp, signUpWithGoogle } = useAuth();
 
   const OnSubmit = async (data: any) => {
     const cleanName = data.name?.trim();
@@ -134,6 +140,60 @@ const registerScreen = () => {
     }
   };
 
+  const handleGoogleSignUp = async () => {
+    try {
+      setGoogleLoading(true);
+
+      await signUpWithGoogle();
+
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
+      if (error) throw error;
+
+      if (!user) throw new Error("Google user not found");
+
+      const profile = {
+        userName: user.user_metadata.full_name,
+        email: user.email,
+        picture: user.user_metadata.avatar_url,
+      };
+
+      let result = await GlobalApi.createUser(profile);
+      console.log(result.data);
+
+      router.replace("/(tabs)/Home");
+    } catch (error: any) {
+      console.log("Signup error:", error);
+
+      const message = error?.message || "";
+      const lowerMessage = message.toLowerCase();
+      if (
+        lowerMessage.includes("Network request failed") ||
+        lowerMessage.includes("fetch failed") ||
+        lowerMessage.includes("UnknownHostException") ||
+        lowerMessage.includes("Failed to fetch")
+      ) {
+        Alert.alert(
+          "Connection Error",
+          "Unable to connect. Please check your internet connection and try again.",
+        );
+      } else if (message.includes("Request failed with status code 500")) {
+        Alert.alert(
+          "Signup failed",
+          "This email address already has an account. Please log-in instead.",
+        );
+        return;
+      } else {
+        Alert.alert("SignUp Failed", "Something went wrong. Please try again.");
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.WHITE }}>
       <KeyboardAvoidingView
@@ -171,8 +231,8 @@ const registerScreen = () => {
                   // errorMessage={errors?.email?.message as string}
                   autoCapitalize="none"
                   autoComplete="email"
-                  label="username"
-                  placeholder="Enter your username"
+                  label="Name"
+                  placeholder="Enter your name"
                   value={value}
                   onChangeText={onChange}
                 />
@@ -237,27 +297,25 @@ const registerScreen = () => {
             />
           </View>
           {/* Register with goggle */}
-          {/* <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
+          <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
             <Text style={{ fontFamily: "outfit" }}>OR</Text>
             <TouchableOpacity
-              onPress={() => {
-                Alert.alert(
-                  "Coming Soon",
-                  "Sorry, sign up with google is not available yet.",
-                );
-              }}
-              // onPress={signInWithGoogle}
-              style={styles.googleContainer}
+              onPress={handleGoogleSignUp}
+              disabled={googleLoading}
+              style={[
+                styles.googleContainer,
+                googleLoading && { opacity: 0.6 },
+              ]}
             >
               <Image
                 source={ImageIconPack.google}
                 style={{ height: 30, width: 30 }}
               />
               <Text style={{ fontFamily: "outfit-bold", fontSize: 18 }}>
-                Sign up with Google
+                {googleLoading ? "Signing un..." : "Sign up with Google"}
               </Text>
             </TouchableOpacity>
-          </View> */}
+          </View>
         </ScrollView>
         <TouchableOpacity
           onPress={() => router.replace("/(auths)/loginScreen")}

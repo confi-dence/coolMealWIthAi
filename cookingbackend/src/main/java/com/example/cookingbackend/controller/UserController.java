@@ -1,5 +1,4 @@
 package com.example.cookingbackend.controller;
-
 import com.example.cookingbackend.entities.User;
 import com.example.cookingbackend.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,7 +63,9 @@ public class UserController {
 
             User newUser = userServices.createUser(
                     user.getUserName(),
-                    user.getEmail()
+                    user.getEmail(),
+                    user.getPicture()
+
             );
 
             return ResponseEntity

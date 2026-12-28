@@ -1,12 +1,15 @@
 interface User {
   userName: string;
   email: string;
-}
-
-interface UserResponse extends User {
+  picture?: string;
   id: number;
   created_at: string;
 }
+
+// interface UserResponse extends User {
+//   id: number;
+//   created_at: string;
+// }
 
 interface CategoryList {
   id: number;

@@ -4,8 +4,11 @@ import Colors from "@/services/Colors";
 import { Image } from "@/ui/image";
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
 function RootNavigation() {
   const { loading, session } = useAuth();
   const router = useRouter();
@@ -103,24 +106,25 @@ export default function RootLayout() {
       SplashScreen.hideAsync();
     }
   }, [isAppReady]);
-
-  if (!isAppReady) {
-    return (
-      <View style={styles.customSplash}>
-        <Image
-          source={require("@/assets/images/splachScreenCM.png")}
-          style={{ width: 200, height: 200 }}
-          contentFit="contain"
-        />
-        <Text style={styles.appName}>cookrecipe</Text>
-      </View>
-    );
-  }
-
   return (
-    <AuthProvider>
-      <RootNavigation />
-    </AuthProvider>
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+
+      {!isAppReady ? (
+        <View style={styles.customSplash}>
+          <Image
+            source={require("@/assets/images/splachScreenCM.png")}
+            style={{ width: 200, height: 200 }}
+            contentFit="contain"
+          />
+          <Text style={styles.appName}>cookrecipe</Text>
+        </View>
+      ) : (
+        <AuthProvider>
+          <RootNavigation />
+        </AuthProvider>
+      )}
+    </SafeAreaProvider>
   );
 }
 

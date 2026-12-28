@@ -45,7 +45,7 @@ public class MagicHourVideoService {
                 .uri("/v1/text-to-video")
                 .body(Map.of(
                         "name", recipe.recipeName(),
-                        "end_seconds", 5,
+                        "end_seconds", 30,
                         "style", Map.of(
                                 "prompt", prompt
                         ),

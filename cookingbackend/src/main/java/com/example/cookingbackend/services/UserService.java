@@ -17,13 +17,25 @@ public class UserService {
     private UserRepository userRepository;
 
     public Optional<User> getUserByEmail(String email){
-        logger.info("Getting the user by email " + email);
-        return userRepository.findByEmail(email);
+
+        long start = System.nanoTime();
+
+        try {
+            return userRepository.findByEmail(email);
+
+        } finally {
+            long duration =
+                    (System.nanoTime() - start) / 1_000_000;
+
+            logger.info("DATABASE USER LOOKUP TOOK: "
+                    + duration + " ms");
+        }
+
     }
 
 
 //    post
-    public  User createUser(String username, String email){
+    public  User createUser(String username, String email,String picture){
 
         if (userRepository.findByEmail(email).isPresent()){
             throw  new IllegalArgumentException
@@ -33,6 +45,7 @@ public class UserService {
         user.setUserName(username);
         user.setEmail(email);
         user.setCreated_at(LocalDateTime.now());
+        user.setPicture(picture);
         return  userRepository.save(user);
     }
 
