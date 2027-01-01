@@ -143,13 +143,12 @@ const CreateRecipe = () => {
         id: user?.id,
       },
     };
-    // const userData = {
-    //   name: user?.name,
-    //   email: user?.email,
-    //   picture: user?.picture,
-    //   credits: user?.credits - 1,
-    //   pref: null,
-    // };
+    const userData = {
+      name: user?.userName,
+      email: user?.email,
+      picture: user?.picture,
+      credits: (user?.credit ?? 0) - 1,
+    };
     const result = await GlobalApi.CreateNewRecipe(data);
     const savedRecipeData = result?.data ? result.data : result;
 

@@ -4,6 +4,7 @@ interface CreateUser {
   userName?: string;
   picture?: string;
   created_at?: string;
+  credit?: number;
 }
 interface User extends CreateUser {}
 interface AuthResponse {
