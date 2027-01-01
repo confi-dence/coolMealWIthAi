@@ -3,6 +3,7 @@ package com.example.cookingbackend.services;
 import  com.example.cookingbackend.entities.User;
 import com.example.cookingbackend.respositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -16,37 +17,63 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public Optional<User> getUserByEmail(String email){
-
-        long start = System.nanoTime();
-
-        try {
             return userRepository.findByEmail(email);
-
-        } finally {
-            long duration =
-                    (System.nanoTime() - start) / 1_000_000;
-
-            logger.info("DATABASE USER LOOKUP TOOK: "
-                    + duration + " ms");
-        }
-
     }
 
 
 //    post
-    public  User createUser(String username, String email,String picture){
+    public  User createUser(User users){
 
-        if (userRepository.findByEmail(email).isPresent()){
+        if (userRepository.findByEmail(users.getEmail()).isPresent()){
             throw  new IllegalArgumentException
                     ("an account with this email already exist");
         }
         User user = new User();
-        user.setUserName(username);
-        user.setEmail(email);
+        user.setUserName(users.getUserName());
+        user.setEmail(users.getEmail());
         user.setCreated_at(LocalDateTime.now());
-        user.setPicture(picture);
+        user.setPassword(passwordEncoder.encode(users.getPassword()));
+
         return  userRepository.save(user);
     }
+    public User findOrCreateGoogleUser(
+            String email,
+            String userName,
+            String picture
+    ) {
+        Optional<User> existingUser = userRepository.findByEmail(email);
 
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+
+            if (userName != null && !userName.isBlank()) {
+                user.setUserName(userName);
+            }
+
+            if (picture != null && !picture.isBlank()) {
+                user.setPicture(picture);
+            }
+
+            return userRepository.save(user);
+        }
+
+        User newUser = new User();
+
+        newUser.setEmail(email);
+        newUser.setUserName(
+                userName != null && !userName.isBlank()
+                        ? userName
+                        : email.split("@")[0]
+        );
+
+        newUser.setPicture(picture);
+        newUser.setCreated_at(LocalDateTime.now());
+        newUser.setPassword(null);
+
+        return userRepository.save(newUser);
+    }
 }

@@ -1,7 +1,8 @@
-import { supabase } from "@/lib/supabase";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import OpenAI from "openai";
 import { Platform } from "react-native";
+
 const IS_PHYSICAL_DEVICE = true;
 const USE_LIVE_SERVER = __DEV__ ? false : true;
 const getBaseUrl = () => {
@@ -41,19 +42,20 @@ const AxiosClient = axios.create({
 });
 
 AxiosClient.interceptors.request.use(async (config) => {
-  console.log("Request URL:", config.baseURL, config.url);
+  const token = await AsyncStorage.getItem("access_token");
+  const isAuthRequest =
+    config.url?.includes("user/login") || config.url === "user";
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  if (session?.access_token) {
-    config.headers.Authorization = `Bearer ${session.access_token}`;
+  if (isAuthRequest) {
+    delete config.headers.Authorization;
+  } else if (!config.headers.Authorization && token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
+
+  console.log("Request URL:", config.baseURL, config.url);
 
   return config;
 });
-
 // Add a response interceptor to log errors
 
 AxiosClient.interceptors.response.use(
@@ -69,11 +71,22 @@ AxiosClient.interceptors.response.use(
 // const GetRecipeByCategories = async(categories:string)=> await AxiosClient.get(`/recipes?filters[category][$contains]=${categories}`);
 
 // Create User
-const createUser = async (data: User) => await AxiosClient.post("user", data);
+const createUser = async (data: CreateUser) =>
+  await AxiosClient.post<AuthResponse>("user", data);
 
-// Login User
-const loginUser = async () => await AxiosClient.post("user/login");
+const loginUser = async (data: LoginRequest) =>
+  await AxiosClient.post<AuthResponse>("user/login", null, {
+    params: {
+      email: data.email,
+      password: data.password,
+    },
+  });
 
+// get User by email
+const getUserByemail = async (email?: string | null) => {
+  if (!email) return null;
+  return await AxiosClient.get(`user/${email}`);
+};
 // Get Categories List
 const GetCategoriesList = async (data: CategoryList) =>
   await AxiosClient.get("categories", { params: { data: data } });
@@ -130,6 +143,9 @@ const deleteFavoriteRecipe = async (id: number) =>
 const getFavoriteRecipeByUserID = async () =>
   await AxiosClient.get(`favourite-recipes/userId`);
 
+// post
+const logoutUser = async () => await AxiosClient.post(`user/logout`);
+
 // Ai
 
 const openai = new OpenAI({
@@ -150,33 +166,6 @@ const AiModel = async (prompt: string) => {
   });
   return response;
 };
-
-// const BASE_URL = "https://www.aigurulab.tech";
-
-// // Ai genrateImage
-
-// const GenerateAiImage = async (input: string) => {
-//   try {
-//     return await axios.post(
-//       `${BASE_URL}/api/generate-image`,
-//       {
-//         width: 1024,
-//         height: 1024,
-//         input: input,
-//         model: "sdxl",
-//       },
-//       {
-//         headers: {
-//           "x-api-key": process.env.EXPO_PUBLIC_AIGURULAB_API_KEY,
-//           "Content-Type": "application/json",
-//         },
-//       },
-//     );
-//   } catch (error) {
-//     console.log("AiguruLab Error Details:", error.response?.data); // 👈 Add this
-//     throw error;
-//   }
-// };
 
 const ACCOUNT_ID = process.env.EXPO_PUBLIC_CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.EXPO_PUBLIC_CLOUDFLARE_API_TOKEN;
@@ -210,10 +199,22 @@ const GenerateAiImage = async (input: string) => {
     return null;
   }
 };
+// Google authentication
+const googleAuth = async (accessToken: string) =>
+  await AxiosClient.post<AuthResponse>(
+    "user/google",
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  );
 
 //Export
 
 export default {
+  getUserByemail,
   createUser,
   AiModel,
   GenerateAiImage,
@@ -230,4 +231,6 @@ export default {
   postFavoriteRecipe,
   deleteFavoriteRecipe,
   getFavoriteRecipeByUserID,
+  logoutUser,
+  googleAuth,
 };

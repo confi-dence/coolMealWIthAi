@@ -1,15 +1,23 @@
-interface User {
-  userName: string;
-  email: string;
-  picture?: string;
+interface CreateUser {
   id: number;
-  created_at: string;
+  email: string;
+  userName?: string;
+  picture?: string;
+  created_at?: string;
+}
+interface User extends CreateUser {}
+interface AuthResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
+  user: AuthUser;
 }
 
-// interface UserResponse extends User {
-//   id: number;
-//   created_at: string;
-// }
+interface LoginRequest {
+  email: string;
+  password: string;
+}
 
 interface CategoryList {
   id: number;
@@ -41,9 +49,9 @@ interface createRecipe {
 interface GetAllRecipes extends createRecipe {}
 
 interface favoriteRecipe {
-  // user: {
-  //   id: userId;
-  // };
+  user: {
+    id: number;
+  };
   recipes: {
     id: number;
   };

@@ -1,36 +1,10 @@
-import { supabase } from "@/lib/supabase";
-import Colors from "@/services/Colors";
+// import { supabase } from "@/lib/supabase";
+import { Redirect } from "expo-router";
 
-import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 export default function Index() {
-  const [loading, setLoading] = useState(true);
-  useEffect(()=>{
-    const checkUser = async()=> {
-      try {
-     const {data:{session}} = await supabase.auth.getSession();
-     const user = session?.user;
-        if (!user?.email) return;
-      } catch (error) {
-         console.log("Java Backend Error:", error.response?.data || error.message);
-      }finally{
-          setLoading(false);
-      }
-    }
-
-    checkUser();
-  }, [])
-
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color={Colors.PRIMARY} />
-      </View>
-    );
-  }
-
-  return <View style={styles.container} />;
+  return <Redirect href="/Landing" />;
 }
 
 const styles = StyleSheet.create({

@@ -30,17 +30,11 @@ public class FavouriteRecipeController {
     //post
 
     @PostMapping
-    public ResponseEntity<FavouriteRecipe> createFavouriteRecipe(@RequestBody FavouriteRecipe favouriteRecipe, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<FavouriteRecipe> createFavouriteRecipe(@RequestBody FavouriteRecipe favouriteRecipe){
         logger.info("creating Favourite Recipes for email: " );
 
-        String email = jwt.getClaimAsString("email");
-        Optional<User> userOpt = userService.getUserByEmail(email);
 
-        if (userOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        User user = userOpt.get();
-        FavouriteRecipe newfavouriteRecipe = favouriteRecipeService.createFavouriteRecipe(favouriteRecipe, user);
+        FavouriteRecipe newfavouriteRecipe = favouriteRecipeService.createFavouriteRecipe(favouriteRecipe);
         if (newfavouriteRecipe == null){
             return  ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }

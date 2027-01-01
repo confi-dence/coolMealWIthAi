@@ -26,7 +26,7 @@ public class FavouriteRecipeService {
     private final Logger logger = Logger.getLogger(FavouriteRecipeService.class.getName());
 
 
-    public FavouriteRecipe createFavouriteRecipe(FavouriteRecipe favouriteRecipe, User user){
+    public FavouriteRecipe createFavouriteRecipe(FavouriteRecipe favouriteRecipe){
         logger.info("creating FavouriteRecipe " + favouriteRecipe.getRecipes().getId());
         Optional<Recipes> recipesOptional = Optional.empty();
 
@@ -36,6 +36,8 @@ public class FavouriteRecipeService {
                     favouriteRecipe.getRecipes().getId()
             );
         }
+        //find User
+        User user = userRepository.findById(favouriteRecipe.getUser().getId()).get();
         logger.info("finding user id ");
 
         // create the new transaction obj
@@ -45,6 +47,8 @@ public class FavouriteRecipeService {
         );
         newFavouriteRecipe.setUser(user);
         return favouriteRecipeRespository.save(newFavouriteRecipe);
+
+
     }
 
     // delect

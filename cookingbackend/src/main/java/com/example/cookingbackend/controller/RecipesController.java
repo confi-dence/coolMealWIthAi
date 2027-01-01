@@ -41,30 +41,26 @@ public class RecipesController {
     //post
 
     @PostMapping
-    public ResponseEntity<Recipes> createRecipes(@RequestBody Recipes recipes, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<Recipes> createRecipes(@RequestBody Recipes recipes){
         logger.info("Create Transaction Category for: " + recipes.getRecipeName());
-        String email = jwt.getClaimAsString("email");
-        Optional<User> userOpt = userService.getUserByEmail(email);
-        if (userOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        User user = userOpt.get();
-    Recipes savedRecipe= recipeService.createRecipe(
 
-                user.getId(),
-            recipes.getRecipeName(),
-        recipes.getDescription(),
-        recipes.getIngredients(),
-        recipes.getSteps(),
-        recipes.getCalories(),
-        recipes.getCookTime(),
-        recipes.getServeTo(),
-        recipes.getImagePrompt(),
-        recipes.getRecipeImage(),
-            recipes.getCategory()
+
+      Recipes  savedrecipes =  recipeService.createRecipe(
+
+                recipes.getUser().getId(),
+                recipes.getRecipeName(),
+                recipes.getDescription(),
+                recipes.getIngredients(),
+                recipes.getSteps(),
+                recipes.getCalories(),
+                recipes.getCookTime(),
+                recipes.getServeTo(),
+                recipes.getImagePrompt(),
+                recipes.getRecipeImage(),
+                recipes.getCategory()
         );
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedrecipes);
 
-        return ResponseEntity.ok(savedRecipe);
     }
 
     //GET request

@@ -45,12 +45,16 @@ const RecipeIntro = ({ recipe }: any) => {
   }, [recipe?.id, userId]);
 
   const SaveRecipe = async () => {
+    const detailsToSaved = {
+      user: {
+        id: user?.id,
+      },
+      recipes: {
+        id: recipe.id,
+      },
+    };
     try {
-      const result = await GlobalApi.postFavoriteRecipe({
-        recipes: {
-          id: recipe.id,
-        },
-      });
+      const result = await GlobalApi.postFavoriteRecipe(detailsToSaved);
       const data = result.data;
       console.log("Recipe saved successfully:", data);
 
@@ -79,10 +83,7 @@ const RecipeIntro = ({ recipe }: any) => {
       <View>
         <Image
           source={{
-            uri: recipe?.recipeImage.replace(
-              "ai-guru-lab-images/",
-              "ai-guru-lab-images%2f",
-            ),
+            uri: recipe?.recipeImage,
           }}
           style={{ width: "100%", height: 240, borderRadius: 20 }}
         />

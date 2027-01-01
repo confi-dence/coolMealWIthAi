@@ -1,8 +1,12 @@
 import { ImageIconPack } from "@/assets/images";
+// import { useAuth } from "@/content/AuthProvider";
 import { useAuth } from "@/content/AuthProvider";
 import Colors from "@/services/Colors";
+import GlobalApi from "@/services/GlobalApi";
 import { Image } from "@/ui/image";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+
 import {
   FlatList,
   StyleSheet,
@@ -13,11 +17,28 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CookbookScreen() {
-  const { user: supabaseUser, signOut } = useAuth();
+  const { signOut, user, setUser } = useAuth();
   const rounter = useRouter();
-  const displayPicture =
-    supabaseUser?.user_metadata?.avatar_url ||
-    "https://via.placeholder.com/150";
+  const { email } = useLocalSearchParams();
+  const [username, setUsername] = useState();
+  const [picture, setPicture] = useState();
+  const displayPicture = user?.picture || "https://via.placeholder.com/150";
+
+  useEffect(() => {
+    getUserDetails();
+  }, [user?.email]);
+
+  const getUserDetails = async () => {
+    if (!user?.email) return;
+
+    const result = await GlobalApi.getUserByemail(user.email);
+    if (!result?.data) return;
+
+    console.log("user details", result.data);
+    setUsername(result.data.userName);
+    setPicture(result.data.picture);
+    setUser(result.data);
+  };
 
   const options = [
     {
@@ -45,6 +66,7 @@ export default function CookbookScreen() {
   const onOptionClick = async (option: any) => {
     if (option.path === "logout") {
       await signOut();
+      rounter.replace("/Landing"); // Use your actual login route
       return;
     }
     rounter.push(option.path);
@@ -61,12 +83,12 @@ export default function CookbookScreen() {
         <Text
           style={{ fontFamily: "outfit-bold", fontSize: 25, marginTop: 20 }}
         >
-          {supabaseUser?.user_metadata?.full_name}
+          {username}
         </Text>
         <Text
           style={{ fontFamily: "outfit", fontSize: 17, color: Colors.GRAY }}
         >
-          {supabaseUser?.email}
+          {user?.email}
         </Text>
       </View>
       <FlatList

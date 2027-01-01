@@ -1,14 +1,12 @@
 import { ImageIconPack } from "@/assets/images";
 import Button from "@/component/Button";
 import { useAuth } from "@/content/AuthProvider";
-import { supabase } from "@/lib/supabase";
+// import { useAuth } from "@/content/AuthProvider";
 import Colors from "@/services/Colors";
-import GlobalApi from "@/services/GlobalApi";
 import { Image } from "@/ui/image";
 import { Input } from "@/ui/input";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-
 import { Controller, useForm } from "react-hook-form";
 import {
   Alert,
@@ -21,7 +19,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
 const loginRegister = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -31,25 +28,16 @@ const loginRegister = () => {
   const password = watch("password");
   const email = watch("email");
   const isEnabled = Boolean(email?.trim() && password?.trim());
-  const { signIn, signInWithGoogle } = useAuth();
+  // const { signIn, signInWithGoogle } = useAuth();
+  const { signIn, signInWithGoogle, setUser } = useAuth();
   const [googleLoading, setGoogleLoading] = useState(false);
-
   const OnSubmit = async (data: any) => {
     try {
       setLoading(true);
 
       await signIn(data.email, data.password);
 
-      const profile = await GlobalApi.loginUser();
-
-      console.log("User profile:", profile.data);
-
-      router.push({
-        pathname: "/(tabs)/Home",
-        params: {
-          recipeData: JSON.stringify(data.id),
-        },
-      });
+      router.replace("/(tabs)/Home");
 
       console.log("Success! Submitted Data:", data.id);
     } catch (error: any) {
@@ -78,30 +66,17 @@ const loginRegister = () => {
   const handleGoogleSignIn = async () => {
     try {
       setGoogleLoading(true);
+
       await signInWithGoogle();
 
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (sessionData.session) {
-        await GlobalApi.loginUser();
-        router.replace("/(tabs)/Home");
-      }
+      router.replace("/(tabs)/Home");
     } catch (error: any) {
-      console.log("Login error:", error);
-      const message = error?.message || "";
+      console.log("Google login error:", error);
 
-      if (
-        message.includes("Network request failed") ||
-        message.includes("fetch failed") ||
-        message.includes("UnknownHostException") ||
-        message.includes("Failed to fetch")
-      ) {
-        Alert.alert(
-          "Connection Error",
-          "Unable to connect. Please check your internet connection and try again.",
-        );
-      } else {
-        Alert.alert("Login Failed", "Something went wrong. Please try again.");
-      }
+      Alert.alert(
+        "Google Sign In Failed",
+        error?.message || "Please try again.",
+      );
     } finally {
       setGoogleLoading(false);
     }
@@ -185,10 +160,7 @@ const loginRegister = () => {
 
             <Button
               onPress={handleSubmit(OnSubmit)}
-              //  onPress={async () => signIn('recipe://callback')}
-              // onPress={()=> router.replace("/(auths)/loginRegister") }
               label={"Sign In"}
-              // icon={"sparkles"}
               loading={loading}
               disabled={!isEnabled || loading}
             />

@@ -1,17 +1,14 @@
-import { useAuth } from "@/content/AuthProvider";
-import { supabase } from "@/lib/supabase";
+// import { supabase ,} from "@/lib/supabase";
 import Colors from "@/services/Colors";
-import GlobalApi from "@/services/GlobalApi";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 
 export default function OtpScreen() {
@@ -27,90 +24,90 @@ export default function OtpScreen() {
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
-  const { verifyOtp, resendOtp } = useAuth();
+  // const { verifyOtp, resendOtp } = useAuth();
 
-  const handleVerify = async () => {
-    if (!email || !/^\d{8}$/.test(otp)) {
-      Alert.alert("Invalid OTP", "Enter the complete 8-digit code.");
-      return;
-    }
+  // const handleVerify = async () => {
+  //   if (!email || !/^\d{8}$/.test(otp)) {
+  //     Alert.alert("Invalid OTP", "Enter the complete 8-digit code.");
+  //     return;
+  //   }
 
-    try {
-      setLoading(true);
+  //   try {
+  //     setLoading(true);
 
-      await verifyOtp(email, otp, flow === "login" ? "email" : "signup");
+  //     await verifyOtp(email, otp, flow === "login" ? "email" : "signup");
 
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession();
+  //     const {
+  //       data: { session },
+  //       error: sessionError,
+  //     } = await supabase.auth.getSession();
 
-      if (sessionError) throw sessionError;
+  //     if (sessionError) throw sessionError;
 
-      if (!session?.access_token) {
-        throw new Error("Authentication session not found.");
-      }
+  //     if (!session?.access_token) {
+  //       throw new Error("Authentication session not found.");
+  //     }
 
-      if (flow === "signup") {
-        if (!name) {
-          throw new Error("Username is missing.");
-        }
-        const profile = {
-          userName: name,
-          email: email,
-        };
+  //     if (flow === "signup") {
+  //       if (!name) {
+  //         throw new Error("Username is missing.");
+  //       }
+  //       const profile = {
+  //         userName: name,
+  //         email: email,
+  //       };
 
-        const response = await GlobalApi.createUser(profile);
+  //       const response = await GlobalApi.createUser(profile);
 
-        console.log("Java backend connected:", response.status, response.data);
-      }
-      Alert.alert(
-        "Success",
-        flow === "signup"
-          ? "Account created successfully!"
-          : "Login successful!",
-      );
+  //       console.log("Java backend connected:", response.status, response.data);
+  //     }
+  //     Alert.alert(
+  //       "Success",
+  //       flow === "signup"
+  //         ? "Account created successfully!"
+  //         : "Login successful!",
+  //     );
 
-      router.replace("/(tabs)/Home");
-    } catch (error: any) {
-      console.log(
-        "Verification or backend error:",
-        error.response?.data || error.message,
-      );
+  //     router.replace("/(tabs)/Home");
+  //   } catch (error: any) {
+  //     console.log(
+  //       "Verification or backend error:",
+  //       error.response?.data || error.message,
+  //     );
 
-      Alert.alert(
-        "Error",
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to verify your email or save your profile.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     Alert.alert(
+  //       "Error",
+  //       error.response?.data?.message ||
+  //         error.message ||
+  //         "Unable to verify your email or save your profile.",
+  //     );
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
-  const handleResend = async () => {
-    if (!email) {
-      Alert.alert("Error", "Email address is missing.");
-      return;
-    }
+  // const handleResend = async () => {
+  //   if (!email) {
+  //     Alert.alert("Error", "Email address is missing.");
+  //     return;
+  //   }
 
-    try {
-      setResending(true);
+  //   try {
+  //     setResending(true);
 
-      await resendOtp(email, flow === "login" ? "login" : "signup");
+  //     await resendOtp(email, flow === "login" ? "login" : "signup");
 
-      setOtp("");
-      Alert.alert("Success", "A new OTP has been sent to your email.");
-    } catch (error: any) {
-      Alert.alert(
-        "Resend failed",
-        error?.message || "Unable to resend the OTP.",
-      );
-    } finally {
-      setResending(false);
-    }
-  };
+  //     setOtp("");
+  //     Alert.alert("Success", "A new OTP has been sent to your email.");
+  //   } catch (error: any) {
+  //     Alert.alert(
+  //       "Resend failed",
+  //       error?.message || "Unable to resend the OTP.",
+  //     );
+  //   } finally {
+  //     setResending(false);
+  //   }
+  // };
 
   return (
     <View style={styles.container}>
@@ -132,7 +129,7 @@ export default function OtpScreen() {
 
       <TouchableOpacity
         style={styles.button}
-        onPress={handleVerify}
+        // onPress={handleVerify}
         disabled={loading || resending}
       >
         {loading ? (
@@ -144,7 +141,7 @@ export default function OtpScreen() {
 
       <TouchableOpacity
         style={styles.resendButton}
-        onPress={handleResend}
+        // onPress={handleResend}
         disabled={loading || resending}
       >
         <Text style={styles.resendText}>

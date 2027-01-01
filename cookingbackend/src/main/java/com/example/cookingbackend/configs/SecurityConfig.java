@@ -6,6 +6,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -32,20 +34,26 @@ public class SecurityConfig {
 
                                 // Allow OPTIONS requests
                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-//
-//                                // Allow public GET requests
-//                                .requestMatchers(
-//                                        HttpMethod.GET,
-//                                        "/api/v1/categories",
-//                                        "/api/v1/categories/**",
-//                                        "/api/v1/recipes/**",
-//                                        "/api/v1/recipes",
-//                                        "/api/v1/favourite-recipes/**"
-//
-//
-//                                ).permitAll()
+
+                                // Allow public GET requests
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/user/**"
 
 
+
+
+                                ).permitAll()
+
+
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/user",
+                                        "/api/v1/user/**"
+
+
+
+                                ).permitAll()
 
                                 // Protect everything else
                                 .anyRequest().authenticated()
@@ -57,4 +65,10 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
 }

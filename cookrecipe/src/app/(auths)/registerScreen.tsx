@@ -1,9 +1,8 @@
 import { ImageIconPack } from "@/assets/images";
 import Button from "@/component/Button";
+// import { useAuth } from "@/content/AuthProvider";
 import { useAuth } from "@/content/AuthProvider";
-import { supabase } from "@/lib/supabase";
 import Colors from "@/services/Colors";
-import GlobalApi from "@/services/GlobalApi";
 import { Image } from "@/ui/image";
 import { Input } from "@/ui/input";
 import { useRouter } from "expo-router";
@@ -25,8 +24,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const registerScreen = () => {
   const router = useRouter();
+  const { signUp, signUpWithGoogle, setUser } = useAuth();
   const [loading, setLoading] = useState(false);
-  //   const { control, watch, checkPasswordConditions, onSubmit, handleSubmit, errors, isRegistering } = useSignUp();
   const { control, handleSubmit, watch } = useForm();
 
   const password = watch("password");
@@ -41,7 +40,6 @@ const registerScreen = () => {
   const isEnabled = Boolean(
     name?.trim() && email?.trim() && password?.trim() && repassword?.trim(),
   );
-  const { signUp, signUpWithGoogle } = useAuth();
 
   const OnSubmit = async (data: any) => {
     const cleanName = data.name?.trim();
@@ -61,31 +59,8 @@ const registerScreen = () => {
     try {
       setLoading(true);
       await signUp(cleanEmail, data.password, cleanName);
-      // remove when you wnat to use otp
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession();
 
-      if (sessionError) throw sessionError;
-
-      if (!session?.access_token) {
-        throw new Error("Supabase authentication session not found.");
-      }
-
-      const profile = {
-        userName: cleanName,
-        email: cleanEmail,
-      };
-
-      const response = await GlobalApi.createUser(profile);
-      console.log("signup request", response);
-
-      console.log("Backend user created:", response.data);
-
-      // 4. Navigate to Home
       router.replace("/(tabs)/Home");
-
       // for otp
 
       // if (response?.error) {
@@ -146,49 +121,14 @@ const registerScreen = () => {
 
       await signUpWithGoogle();
 
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.getUser();
-
-      if (error) throw error;
-
-      if (!user) throw new Error("Google user not found");
-
-      const profile = {
-        userName: user.user_metadata.full_name,
-        email: user.email,
-        picture: user.user_metadata.avatar_url,
-      };
-
-      let result = await GlobalApi.createUser(profile);
-      console.log(result.data);
-
       router.replace("/(tabs)/Home");
     } catch (error: any) {
-      console.log("Signup error:", error);
+      console.log("Google signup error:", error);
 
-      const message = error?.message || "";
-      const lowerMessage = message.toLowerCase();
-      if (
-        lowerMessage.includes("Network request failed") ||
-        lowerMessage.includes("fetch failed") ||
-        lowerMessage.includes("UnknownHostException") ||
-        lowerMessage.includes("Failed to fetch")
-      ) {
-        Alert.alert(
-          "Connection Error",
-          "Unable to connect. Please check your internet connection and try again.",
-        );
-      } else if (message.includes("Request failed with status code 500")) {
-        Alert.alert(
-          "Signup failed",
-          "This email address already has an account. Please log-in instead.",
-        );
-        return;
-      } else {
-        Alert.alert("SignUp Failed", "Something went wrong. Please try again.");
-      }
+      Alert.alert(
+        "Google Sign Up Failed",
+        error?.message || "Please try again.",
+      );
     } finally {
       setGoogleLoading(false);
     }
@@ -228,7 +168,6 @@ const registerScreen = () => {
               render={({ field: { onChange, value } }) => (
                 <Input
                   keyboardType="default"
-                  // errorMessage={errors?.email?.message as string}
                   autoCapitalize="none"
                   autoComplete="email"
                   label="Name"
@@ -312,7 +251,7 @@ const registerScreen = () => {
                 style={{ height: 30, width: 30 }}
               />
               <Text style={{ fontFamily: "outfit-bold", fontSize: 18 }}>
-                {googleLoading ? "Signing un..." : "Sign up with Google"}
+                {googleLoading ? "Signing u..." : "Sign up with Google"}
               </Text>
             </TouchableOpacity>
           </View>

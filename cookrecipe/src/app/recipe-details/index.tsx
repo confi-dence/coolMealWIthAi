@@ -7,7 +7,7 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 import BackButton from "../backIcon/backbuttton";
 
 const index = () => {
-  const { recipeData, favoriteId } = useLocalSearchParams();
+  const { recipeData } = useLocalSearchParams();
   const recipe = JSON.parse(recipeData as string);
 
   console.log("--", recipe);
@@ -32,10 +32,7 @@ const index = () => {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View>
-            <RecipeIntro
-              recipe={recipe}
-              favoriteId={favoriteId ? Number(favoriteId) : undefined}
-            />
+            <RecipeIntro recipe={recipe} />
             <Ingredient ingredients={recipe?.ingredients} />
             <RecipeSteps steps={recipe.steps} />
           </View>
